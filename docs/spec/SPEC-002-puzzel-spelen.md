@@ -1,0 +1,75 @@
+# SPEC-002 — Puzzel spelen (type A, B, C)
+
+- **Status:** in review
+- **Actor:** speler
+- **Schermen:** SCR-07, SCR-08, SCR-09
+- **Eis in:** FO §5, [DEC-007](../besluiten/DEC-007-puzzeltype-c.md), [DEC-009](../besluiten/DEC-009-puzzel-a-direct.md)
+- **Gerelateerd:** DEC-003, SPEC-003
+
+## Doel
+
+De speler lost de puzzel van dit moment op met een aanwijsbare interactie: klikken bij A, slepen of tikken bij B, vier fragmenten koppelen bij C. De speler ziet nooit het juiste antwoord voordat de onthulling komt.
+
+## Buiten scope
+
+- Beoordelen en feedback (SPEC-003/004).
+- Puzzels maken of beheren (SPEC-010).
+- Score, tijd of ranglijst.
+- Open tekstvragen.
+
+## Acceptatiecriteria
+
+### Algemeen
+
+| # | Criterium | Bewijs |
+| --- | --- | --- |
+| AC-1 | De server levert alleen de puzzel van de huidige sessiepositie; een speler kan geen andere puzzel opvragen. | Feature-test |
+| AC-2 | Het juiste antwoord (`is_correct`, `correct_option_id`) zit **niet** in de props vóór de onthulling. | Feature-test op de response |
+| AC-3 | Bij B en C kan de speler zijn keuze wijzigen tot de bevestiging; bij A is de klik op een afbeelding direct het antwoord (DEC-009). | Feature-test / handmatige controle |
+| AC-4 | Alle tekst is minimaal 18 px, antwoorden en knoppen minimaal 24 px; kleur is nooit het enige signaal. | Handmatige controle tegen [ontwerprichtlijnen](../ontwerp/README.md#ontwerprichtlijnen) |
+
+### Type A — welk instrument hoor je?
+
+| # | Criterium | Bewijs |
+| --- | --- | --- |
+| AC-5 | De speler ziet 2 tot 4 instrumentafbeeldingen en kan het audiofragment starten en opnieuw starten. | Handmatige controle op SCR-07 |
+| AC-6 | Precies één afbeelding is de juiste; de andere zijn fout. | Feature-test met de beoordeling |
+| AC-7 | Een klik op een afbeelding stuurt **direct** het antwoord in; er is geen **Klaar**-knop op SCR-07. | Feature-test + handmatige controle |
+
+### Type B — welke soort is dit?
+
+| # | Criterium | Bewijs |
+| --- | --- | --- |
+| AC-8 | De speler ziet één instrument en meerdere soortvakken; hij kan het instrument naar een vak slepen of eerst het instrument en dan het vak aantikken. | Handmatige controle op SCR-08 |
+| AC-9 | Precies één soortvak is juist; een instrument kan maar in één vak tegelijk staan. | Feature-test |
+| AC-10 | Zonder gekozen vak is **Klaar** niet beschikbaar. | Feature-test / handmatige controle |
+
+### Type C — 4 fragmenten aan 4 instrumenten
+
+| # | Criterium | Bewijs |
+| --- | --- | --- |
+| AC-11 | De puzzel heeft precies 4 fragmenten en 4 instrumenten; elk fragment heeft een eigen afspeelknop. | Feature-test op de data |
+| AC-12 | Elk fragment kan aan maximaal één instrument worden gekoppeld; een instrument kan maximaal één fragment krijgen. | Feature-test |
+| AC-13 | **Klaar** is pas beschikbaar als alle 4 fragmenten zijn geplaatst. | Feature-test / handmatige controle |
+| AC-14 | Het antwoord bestaat uit 4 `fragment_id` → `option_id`-paren. | Feature-test op de payload |
+| AC-15 | 3 van 4 paren goed is **fout**; alleen 4 van 4 goed is goed. | Unit-test op de beoordeling |
+| AC-16 | De volgorde van de fragmenten en instrumenten op het scherm verraadt de koppeling niet. | Handmatige controle met een vaste set |
+
+## Randgevallen
+
+- **Fout gesleept:** het fragment gaat terug naar zijn plek of blijft niet aan een verkeerd instrument hangen; de speler kan opnieuw proberen vóór **Klaar**.
+- **Misklik bij A:** de klik is het antwoord en dus definitief; de speler ziet daarna het wachtscherm (DEC-009).
+- **Dubbel tikken op Klaar:** er ontstaat hooguit één poging (SPEC-003).
+- **Audio geblokkeerd door de browser:** de speler ziet een knop om het geluid te starten; er is altijd een zichtbare afspeelknop.
+- **Puzzel zonder geldige data** (bijv. C met 3 paren): de server weigert de sessie te starten; dit is een datafout, geen spelersfout.
+
+## Ontwerp
+
+- [SCR-07/08/09](../ontwerp/README.md#schermregister)
+- [TO §5 Domeinmodel](../technisch-ontwerp.md#5-domeinmodel-concept)
+- [DEC-007](../besluiten/DEC-007-puzzeltype-c.md)
+
+## Open punten
+
+- Type A heeft geen bevestiging; B en C houden **Klaar** (DEC-009, bevestigd).
+- Aantal soortvakken bij B en de exacte feedback bij een foute drop zijn inhoud/ontwerp, geen schema.

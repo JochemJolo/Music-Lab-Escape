@@ -1,0 +1,190 @@
+# Technisch ontwerp — Music Lab Escape Room
+
+> **Status:** in opbouw · **Versie:** 0.4 · **Bijgewerkt:** 2026-12-08
+> **Leidend voor:** architectuur, domeinmodel, routes, beveiliging, teststrategie
+> **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-008](besluiten/DEC-008-volgende-puzzel.md) — klassikaal, individuele spelers, automatische onthulling, geen `Room`
+> **Bron:** `Before the start/Mijn Technisch ontwerp.png`, `Before the start/Technisch ontwerp van AI.png`, starter kit in `music-Lab/`
+>
+> Dit document groeit mee met de code. Elk onderdeel dat nog niet is besloten, staat expliciet als **open** gemarkeerd en verwijst naar een ticket in [MAP.md](MAP.md). Vul een open punt niet stilzwijgend in tijdens het bouwen: eerst een besluit in [besluiten/](besluiten/README.md), dan code.
+
+## 1. Uitgangspunten
+
+| Aspect | Keuze | Status |
+| --- | --- | --- |
+| Taal/framework | Laravel 13 (PHP 8.4) | Vast (starter kit) |
+| Frontend | Inertia 3 + React 19 + TypeScript | Vast (starter kit) |
+| Styling | Tailwind 4 + Radix-componenten | Vast (starter kit) |
+| Auth | Laravel Fortify | Vast (starter kit) |
+| Router/typing | Wayfinder | Vast (starter kit) |
+| Database | SQLite lokaal; productie nader te bepalen | **Open** — MAP T8 |
+| Realtime | Polling of broadcasting | **Open** — MAP T3 |
+| Bestandsopslag | Vaste mediabestanden met de app meegeleverd (seed) | **Vast** — DEC-011 |
+| Meerdere scholen | White-label theming | **Open** — MAP T6 |
+
+Uitgangspunt is de bestaande starter kit: geen extra framework, geen state-managementbibliotheek en geen API-laag tenzij een besluit dat rechtvaardigt. Inertia-props zijn het contract tussen Laravel en React.
+
+## 2. Context en architectuur
+
+```text
+Browser (leerkracht / speler)
+        │  HTTP + Inertia
+        ▼
+Laravel routes → controllers → form requests → policies
+        │                         │
+        │                         ├── domeinservices (spelregels)
+        │                         └── Eloquent-modellen (opslag)
+        ▼
+Inertia-props → React-pagina's (resources/js/pages)
+```
+
+- **Controllers** blijven dun: valideren, autoriseren, één domeinservice aanroepen, props teruggeven.
+- **Spelregels** (is een antwoord goed, is de onthulling geweest, welke puzzel volgt) horen in een aparte laag, niet in React en niet in de controller. Zie [§5](#5-domeinmodel-concept).
+- **React** toont alleen wat de server heeft bepaald. De client berekent geen score en kent het juiste antwoord niet voordat de server antwoordt.
+- **Twee oppervlakken:** het spelersscherm (spelen) en het leerkrachtenscherm (hosten, onthullen). Ze delen hetzelfde sessiedomein maar hebben verschillende routes en policies.
+
+## 3. Rollen en autorisatie
+
+| Rol | Herkomst | Mag |
+| --- | --- | --- |
+| Leerkracht | Ingelogde `User` | Sessie starten, puzzelset kiezen, spel starten, geforceerd doorgaan, volgende puzzel starten, klasstatistiek zien, puzzels beheren |
+| Speler | Anoniem, via sessiecode + gebruikersnaam | Meedoen aan één sessie, één antwoord per puzzel insturen, onthulling en eindscherm zien |
+| Bezoeker | Niet ingelogd | Startscherm, code invullen, inloggen |
+
+Regels:
+
+- Een speler is **geen** `User`. Er komen geen leerlingaccounts en geen persoonsgegevens.
+- Een speler heeft alleen een **gebruikersnaam**; binnen een sessie is die uniek (DEC-005).
+- Een speler krijgt een eigen, onraadbare deelname-token in de PHP-sessie of een signed cookie; de sessiecode is om mee te doen, niet om mee te authenticeren.
+- Elke schrijfactie van een speler controleert: hoort deze speler bij deze sessie, is het spel gestart, is deze puzzel nu aan de beurt, heeft hij nog geen poging gedaan?
+- Leerkrachtacties op een sessie controleren `sessie.user_id === auth()->id()` via een policy.
+- Rate limiting op het invoeren van sessiecodes en op antwoorden, om codes te raden en spam te voorkomen.
+
+## 4. Routes (concept)
+
+| Methode | Pad | Actor | Doel |
+| --- | --- | --- | --- |
+| GET | `/` | bezoeker | Startscherm |
+| GET | `/join` | bezoeker | Codescherm |
+| POST | `/join` | bezoeker | Sessiecode + gebruikersnaam valideren |
+| GET | `/play/wait` | speler | Wachtkamer |
+| GET | `/play` | speler | Huidige puzzel of onthulling |
+| POST | `/play/answer` | speler | Eén antwoord insturen |
+| GET | `/play/result` | speler | Eindscherm met "EINDE" |
+| GET | `/host/sessions` | leerkracht | Sessieoverzicht |
+| POST | `/host/sessions` | leerkracht | Sessie starten met puzzelset |
+| GET | `/host/sessions/{session}` | leerkracht | Sessiescherm met code, spelers en klasstatistiek |
+| POST | `/host/sessions/{session}/start` | leerkracht | Spel starten |
+| POST | `/host/sessions/{session}/reveal` | leerkracht | Geforceerd doorgaan naar de onthulling (DEC-006) |
+| POST | `/host/sessions/{session}/next` | leerkracht | Volgende puzzel of, na de laatste, het eindscherm (DEC-008) |
+| DELETE | `/host/sessions/{session}/players/{player}` | leerkracht | Speler verwijderen (DEC-010) |
+| — | `/host/puzzles` | leerkracht | **Vervalt in v1** — vaste seed-set (DEC-011) |
+
+De definitieve paden, route-namen en Inertia-props worden per slice vastgelegd in de spec. Deze tabel is een richting, geen contract.
+
+## 5. Domeinmodel (concept)
+
+> **Na DEC-002/003/005/008:** geen `Room`, geen ruimtevoortgang, geen sleutels of deuren. De sessie heeft één gedeelde positie en fase; alle spelers zien dezelfde puzzel. De sessie gaat automatisch naar de onthulling zodra elke speler heeft geantwoord, of eerder als de leerkracht forceert (DEC-006); de leerkracht start daarna de volgende puzzel (DEC-008).
+
+```text
+User 1──* Session (host)
+Session 1──* Player
+Session 1──1 PuzzleSet        (gekozen bij het starten)
+PuzzleSet 1──* Puzzle         (met een vaste volgorde)
+Puzzle 1──* PuzzleOption      (A/B: antwoordopties; C: de 4 instrumenten)
+Puzzle 1──* PuzzleFragment    (alleen type C: de 4 audiofragmenten)
+Player 1──* Attempt
+Puzzle 1──* Attempt
+```
+
+| Entiteit | Kernvelden | Opmerking |
+| --- | --- | --- |
+| `Session` | code, status, started_at, finished_at, user_id, puzzle_set_id, current_puzzle_id, phase | Status: `waiting`, `playing`, `finished`. Fase: `question`, `revealed` |
+| `Player` | naam, session_id, token, joined_at, removed_at | Alleen een gebruikersnaam; **uniek binnen de sessie** (DEC-005). Verwijderen is zacht: `removed_at` (DEC-010) |
+| `Puzzle` | type (`A`/`B`/`C`), vraag, audio, afbeelding, puzzle_set_id, volgorde | Type bepaalt de UI |
+| `PuzzleOption` | puzzle_id, label, afbeelding, is_correct, volgorde | A en B: antwoordopties met één juiste. C: de vier instrumenten, één juiste per fragment |
+| `PuzzleFragment` | puzzle_id, audio_path, correct_option_id, positie | **Alleen type C** (DEC-007) |
+| `Attempt` | player_id, puzzle_id, answer (JSON), is_correct, created_at | **Eén per speler per puzzel**; unieke index op (`player_id`, `puzzle_id`) |
+| `PuzzleSet` | naam, omschrijving | Gekozen op het puzzelsetkeuzescherm |
+
+**Type C (DEC-007):** precies 4 fragmenten en 4 instrumenten; elk fragment hoort bij precies één instrument. De puzzel is pas goed als **alle vier** de koppelingen kloppen; er is geen deelscore. Het antwoord wordt opgeslagen als vier `fragment_id` → `option_id`-paren.
+
+Regels die in de domeinlaag horen:
+
+- Een poging wordt altijd server-side beoordeeld; het juiste antwoord gaat niet mee naar de client vóór de onthulling.
+- Een speler heeft **maximaal één poging per puzzel**. Na insturen staat het antwoord vast.
+- De **laatste** ingestuurde poging van de **actieve** spelers triggert de onthulling: fase `question` → `revealed`. De leerkracht kan dezelfde overgang forceren met de knop "Doorgaan" (DEC-006). Geen timer.
+- De onthulling blijft staan tot de leerkracht **"Volgende"** drukt; die zet de sessie naar de volgende puzzel en fase `question` (DEC-008).
+- Na de onthulling worden nieuwe inzendingen **geweigerd**, ook van spelers die nog niet hadden geantwoord.
+- De **sessie** bepaalt welke puzzel aan de beurt is en in welke fase hij verkeert.
+- Alle spelers lezen dezelfde sessiepositie; er is geen voortgang per speler door de puzzels.
+- Een speler kan niet naar een andere puzzel dan de sessiepositie.
+- Na de laatste onthulling brengt **"Volgende"** de sessie naar `finished` en toont het eindscherm **"EINDE"**.
+- Een verwijderde speler (`removed_at` gezet) telt niet mee in de sessie of de statistiek en kan niet meer antwoorden (DEC-010).
+- Joinen kan alleen in de fase `waiting`; daarna wordt een nieuwe speler geweigerd (DEC-010).
+- Herladen van het spelersscherm herstelt de deelname via het token en toont de huidige positie en fase.
+
+## 6. Sessie- en spelstate
+
+Twee kandidaten:
+
+1. **Polling** — het spelersscherm vraagt elke paar seconden de huidige staat op. Simpel, werkt overal, geen extra infrastructuur.
+2. **Broadcasting** — Laravel Echo/WebSockets duwt updates. Sneller, maar vraagt een blijvende verbinding en extra configuratie.
+
+Voor een klaslokaal is polling waarschijnlijk genoeg, maar sinds DEC-005 speelt elk kind op een eigen scherm en eist DEC-011 **minstens 30 spelers** per sessie, met ruimte voor meer. Dat verandert de belasting: 30+ spelers pollen tegelijk. Meet dit voordat je kiest. Na DEC-002 is de gedeelde staat klein (positie + fase), dus dat versterkt de voorkeur voor polling. Dit is **niet besloten**: zie MAP T3. Leg de keuze vast met een meting of een expliciet besluit, niet met een gevoel.
+
+De spelstate zelf is in beide gevallen leidend in de database. Realtime is alleen transport, nooit de bron van waarheid.
+
+## 7. Opslag en media
+
+- **Eerste versie:** geen uploads. Puzzels en media worden met de applicatie meegeleverd en gezaaid (DEC-011).
+- Type C heeft per puzzel vier audiofragmenten (`PuzzleFragment`); die horen bij de seed.
+- Bestandsnamen en paden zijn vast en door de ontwikkelaar bepaald; de client levert nooit een pad of bestandsnaam aan.
+- Uploads, formaatvalidatie en opslagbeleid komen pas met SPEC-010 (uitgesteld).
+
+## 8. Beveiliging en privacy
+
+- Geen persoonsgegevens van leerlingen; alleen een **gebruikersnaam** (voornaam of nicknaam, geen achternaam).
+- Een gebruikersnaam is uniek binnen een sessie; een dubbele naam wordt geweigerd met een duidelijke melding.
+- De leerkracht kan een speler verwijderen, ook tijdens het spel; die telt daarna niet meer mee (DEC-010).
+- Sessiecodes zijn kort genoeg om over te typen en lang genoeg om niet te raden; rate limiting op `/join`.
+- CSRF via de standaard Laravel-middleware; geen custom token in JavaScript.
+- Uploads: validatie, limieten, geen uitvoerbare bestanden, geen user-controlled paden.
+- Autorisatie via policies, niet via verstopte knoppen in de UI.
+- Resultaten zijn alleen zichtbaar voor de host van die sessie.
+- Bewaartermijn van sessies en resultaten: **open**, MAP T7.
+
+## 9. Teststrategie
+
+| Laag | Wat | Waar |
+| --- | --- | --- |
+| Unit | Spelregels: antwoord goed/fout, sessiepositie, onthulling, volgende puzzel | PHPUnit, geen database nodig waar mogelijk |
+| Feature | Join-flow, antwoord insturen, autorisatie, host-acties | PHPUnit + `RefreshDatabase` |
+| Frontend | Types en componentgedrag | `npm run types:check`, gerichte tests |
+| Handmatig | Echte klaslokaalflow met leerkracht en kinderen | `docs/spec/` acceptatiecriteria |
+
+Uitgangspunt: elke spelregel heeft een test die faalt als de regel wordt omgedraaid. Een test die alleen de happy path herhaalt, telt niet als bewijs.
+
+## 10. Kwaliteitspoorten
+
+```powershell
+cd music-Lab
+composer test        # Pint check + PHPStan + PHPUnit
+npm run check        # frontend checks
+npm run types:check  # TypeScript
+```
+
+Deze commando's staan ook in `AGENTS.md` en in de skill `session-finish`. Verlaag een poort niet stilzwijgend (geen overgeslagen tests, geen `@ts-ignore`, geen verlaagde PHPStan-level) zonder besluit.
+
+## 11. Deployment
+
+**Open** — MAP T8. Nodig om te beslissen: doelomgeving, database, opslag, of media op dezelfde server blijven, en hoe de app bij meerdere scholen wordt uitgerold.
+
+## 12. Wat hier nog in moet
+
+- Definitief ERD met kolommen, indexen en relaties.
+- Route- en prop-contract per scherm.
+- Keuze polling vs. broadcasting, met onderbouwing.
+- Themingmodel voor meerdere scholen (logo, kleuren, naam).
+- Upload- en mediabeleid.
+- Bewaartermijn en privacyverklaring.
+- Deployment- en back-upaanpak.

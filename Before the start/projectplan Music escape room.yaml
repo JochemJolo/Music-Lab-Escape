@@ -1,0 +1,14 @@
+Prioriteit	Eis
+Moet	Startscherm met drie keuzes: inloggen (rechtsboven, voor leerkracht), sessie starten, sessiecode invullen. Sessie starten en code invullen zijn aparte pagina's
+Moet	Sessiescherm (host) met sessiecode en aantal deelnemers
+Moet	Codescherm: tekstbalk waar de speler de code invult
+Moet	Vragenlijstkeuzescherm, alleen zichtbaar voor degene die de sessie start
+Moet	Vraagscherm met vraag en antwoordmogelijkheden, antwoordscherm met meerkeuze of tekstvak (open vraag)
+Moet	Wachtscherm na het antwoord: laadicoon en gekozen antwoord
+Moet	Goedscherm (groen, vinkje, jouw antwoord) en foutscherm (rood, kruis, goede antwoord en jouw antwoord)
+Moet	Goedeantwoordscherm: vraag, goede antwoord, aantal groepjes met het goede antwoord
+Moet	Eindscherm, voor iedereen gelijk, met een eindwoord
+Zou   moeten	Leerkrachtomgeving: inloggen, vragen, audio en iconen toevoegen
+Kan	  Eigen achtergronden uploaden
+
+

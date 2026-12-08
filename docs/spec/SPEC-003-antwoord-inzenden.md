@@ -1,0 +1,48 @@
+# SPEC-003 — Antwoord insturen en wachten
+
+- **Status:** in review
+- **Actor:** speler
+- **Schermen:** SCR-10
+- **Eis in:** [DEC-003](../besluiten/DEC-003-spelverloop.md), [DEC-005](../besluiten/DEC-005-individuele-spelers.md)
+- **Gerelateerd:** SPEC-002, SPEC-004, DEC-006
+
+## Doel
+
+De speler stuurt precies één antwoord in voor de puzzel van dit moment en ziet daarna een wachtscherm. Het antwoord staat daarna vast; de uitslag komt pas bij de onthulling.
+
+## Buiten scope
+
+- De onthulling en de klasstatistiek (SPEC-004).
+- Opnieuw proberen: dat bestaat niet (DEC-003).
+- Score of tijd.
+
+## Acceptatiecriteria
+
+| # | Criterium | Bewijs |
+| --- | --- | --- |
+| AC-1 | Een antwoord wordt alleen geaccepteerd als de sessie in de fase `question` is en de puzzel de huidige sessiepositie is. | Feature-test |
+| AC-2 | Een speler kan per puzzel **maximaal één** poging opslaan; een tweede inzending wordt geweigerd zonder de eerste te wijzigen. | Feature-test |
+| AC-3 | Na de onthulling (`revealed`) wordt een inzending geweigerd, ook als de speler nog geen poging had. | Feature-test |
+| AC-4 | De server beoordeelt het antwoord; de client bepaalt `is_correct` niet en ontvangt het juiste antwoord niet in de response. | Feature-test op de response |
+| AC-5 | De response bevestigt alleen dat de poging is opgeslagen; de uitslag volgt bij de onthulling. | Feature-test |
+| AC-6 | Na een geslaagde inzending toont het wachtscherm het gekozen antwoord en een laadindicator. | Handmatige controle op SCR-10 |
+| AC-7 | Na herladen blijft de speler op het wachtscherm en kan hij niet opnieuw insturen. | Feature-test |
+| AC-8 | Een onvolledig of ongeldig antwoord (verkeerd type, ontbrekende paren bij C) wordt geweigerd met een Nederlandse melding. | Feature-test per type |
+| AC-9 | De unieke combinatie (`player_id`, `puzzle_id`) is in de database afgedwongen, niet alleen in de controller. | Migratie + feature-test |
+
+## Randgevallen
+
+- **Dubbelklik of directe klik bij A:** de eerste inzending telt; de tweede faalt op de unieke combinatie.
+- **Net te laat, terwijl de laatste speler de onthulling triggert:** de inzending wordt geweigerd; de speler ziet de onthulling zonder eigen poging.
+- **Sessie verlopen of verwijderd:** de inzending wordt geweigerd met een melding.
+- **Speler hoort niet bij de sessie:** 403, geen poging.
+- **Geforceerd doorgaan (DEC-006):** alle latere inzendingen worden geweigerd.
+
+## Ontwerp
+
+- [SCR-10](../ontwerp/README.md#schermregister)
+- [TO §5 Domeinmodel](../technisch-ontwerp.md#5-domeinmodel-concept)
+
+## Open punten
+
+Geen. Het antwoord staat direct vast; wijzigen vóór de onthulling is bewust niet toegestaan.
