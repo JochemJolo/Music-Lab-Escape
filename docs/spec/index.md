@@ -4,9 +4,9 @@ Een spec beschrijft de acceptatiecriteria van één verticale slice. De spec is 
 
 ## Statuswaarden
 
-`te schrijven` · `in review` · `vastgesteld` · `uitgesteld` · `vervangen`
+`te schrijven` · `in review` · `vastgesteld` · `uitgesteld` · `vervallen` · `vervangen`
 
-`uitgesteld` betekent: bewust buiten de eerste versie, geen onderdeel van de huidige bouw.
+`uitgesteld` betekent: bewust buiten de eerste versie, geen onderdeel van de huidige bouw. `vervallen` betekent: dit is geen eis meer.
 
 Bouw een slice pas als de spec `vastgesteld` is, of als de eigenaar expliciet een prototype toestaat.
 
@@ -14,13 +14,13 @@ Bouw een slice pas als de spec `vastgesteld` is, of als de eigenaar expliciet ee
 
 | ID | Slice | Actor | Status | Schermen | Eis in |
 | --- | --- | --- | --- | --- | --- |
-| [SPEC-001](SPEC-001-binnenkomen.md) | Binnenkomen: code + gebruikersnaam, wachtkamer | speler | in review | SCR-01, SCR-03, SCR-04 | DEC-005, FO §3 |
-| [SPEC-002](SPEC-002-puzzel-spelen.md) | Puzzel spelen (type A/B/C) | speler | in review | SCR-07, SCR-08, SCR-09 | FO §5, DEC-007 |
-| [SPEC-003](SPEC-003-antwoord-inzenden.md) | Antwoord insturen (één poging) en wachten | speler | in review | SCR-10 | DEC-003 |
-| [SPEC-004](SPEC-004-onthulling.md) | Automatische onthulling, geforceerd doorgaan en klassestatistiek | speler + leerkracht | in review | SCR-11, SCR-12, SCR-17 | DEC-003, DEC-006, DEC-008 |
-| [SPEC-005](SPEC-005-eindscherm.md) | Eindscherm met "EINDE" | speler + leerkracht | in review | SCR-14 | DEC-003, DEC-008 |
-| [SPEC-006](SPEC-006-sessie-starten.md) | Sessie starten als host | leerkracht | in review | SCR-02, SCR-05, SCR-06 | projectplan |
-| SPEC-007 | Inloggen | leerkracht | te schrijven | SCR-02 | projectplan |
+| [SPEC-001](SPEC-001-binnenkomen.md) | Binnenkomen: code + gebruikersnaam, wachtkamer | speler | vastgesteld | SCR-01, SCR-03, SCR-04 | DEC-005, DEC-010, DEC-013, FO §3 |
+| [SPEC-002](SPEC-002-puzzel-spelen.md) | Puzzel spelen (type A/B/C) | speler + leerkracht | vastgesteld | SCR-06, SCR-07, SCR-08, SCR-09 | FO §5, DEC-007, DEC-009, DEC-012 |
+| [SPEC-003](SPEC-003-antwoord-inzenden.md) | Antwoord insturen (één poging) en wachten | speler | vastgesteld | SCR-10 | DEC-003 |
+| [SPEC-004](SPEC-004-onthulling.md) | Automatische onthulling, geforceerd doorgaan en klassestatistiek | speler + leerkracht | vastgesteld | SCR-11, SCR-12, SCR-17 | DEC-003, DEC-006, DEC-008 |
+| [SPEC-005](SPEC-005-eindscherm.md) | Eindscherm met "EINDE" | speler + leerkracht | vastgesteld | SCR-14 | DEC-003, DEC-008 |
+| [SPEC-006](SPEC-006-sessie-starten.md) | Sessie starten als host | leerkracht (zonder account) | in review | SCR-05, SCR-06 | projectplan, DEC-010, DEC-011, DEC-012, DEC-013 |
+| SPEC-007 | ~~Inloggen~~ | — | **vervallen** | SCR-02 | DEC-013 |
 | SPEC-008 | ~~Voortgang volgen~~ | — | **vervallen** | — | DEC-003 |
 | SPEC-009 | ~~Resultaten bekijken~~ | — | **vervallen** | — | DEC-003 |
 | [SPEC-010](SPEC-010-puzzels-beheren.md) | Puzzels en media beheren | leerkracht | **uitgesteld** | SCR-16 | DEC-011 |

@@ -7,7 +7,7 @@
 
 Een werkende klassikale muziekquiz voor groep 6–8: een leerkracht start een sessie, spelers joinen met een code en een gebruikersnaam, alle spelers krijgen tegelijk dezelfde puzzel (type A, B of C). Zodra iedereen heeft geantwoord, gaat het automatisch verder en volgt de onthulling. Na de laatste puzzel verschijnt "EINDE". Zonder verhaal, ruimtes, sleutels of deuren.
 
-De verdeling tussen projectplan en FO staat in [DEC-002](besluiten/DEC-002-hybride-spelvorm.md); het spelverloop in [DEC-003](besluiten/DEC-003-spelverloop.md); het schrappen van het verhaal in [DEC-004](besluiten/DEC-004-verhaal-schrappen.md); individuele spelers in [DEC-005](besluiten/DEC-005-individuele-spelers.md); de noodrem in [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md); puzzeltype C in [DEC-007](besluiten/DEC-007-puzzeltype-c.md); de doorgang na de onthulling in [DEC-008](besluiten/DEC-008-volgende-puzzel.md).
+De verdeling tussen projectplan en FO staat in [DEC-002](besluiten/DEC-002-hybride-spelvorm.md); het spelverloop in [DEC-003](besluiten/DEC-003-spelverloop.md); het schrappen van het verhaal in [DEC-004](besluiten/DEC-004-verhaal-schrappen.md); individuele spelers in [DEC-005](besluiten/DEC-005-individuele-spelers.md); de noodrem in [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md); puzzeltype C in [DEC-007](besluiten/DEC-007-puzzeltype-c.md); de doorgang na de onthulling in [DEC-008](besluiten/DEC-008-volgende-puzzel.md); puzzel A direct in [DEC-009](besluiten/DEC-009-puzzel-a-direct.md); deelname in [DEC-010](besluiten/DEC-010-deelname-regels.md); seed-set en schaal in [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md); geluid door de leerkracht in [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md); hosten zonder account in [DEC-013](besluiten/DEC-013-geen-account-nodig.md).
 
 ## Frontier (nu)
 
@@ -41,10 +41,11 @@ Deze dingen zijn al besloten of vastgesteld en hoeven niet opnieuw:
 - Stack: Laravel 13, Inertia 3, React 19, TypeScript, Tailwind 4, Fortify.
 - Spelvorm: klassikaal en docentgestuurd; alle spelers krijgen tegelijk dezelfde puzzel (DEC-002).
 - Spelers: individuen met alleen een **gebruikersnaam**, geen account; uniek binnen de sessie (DEC-005).
+- Hosten: **geen account of login nodig**; de host bestuurt zijn sessie met een hostsleutel in een `HttpOnly`-cookie (DEC-013).
 - Vraagtypen: A (klik het instrument), B (sleep naar de juiste soort), C (4 fragmenten aan 4 instrumenten, alles goed) (FO §5, DEC-007).
 - Contentmodel: puzzel, puzzeloptie, puzzelfragment, puzzelset, poging — **geen** `Room` (DEC-002/007).
 - Verloop: automatisch naar de onthulling zodra alle spelers hebben geantwoord; daarna start de leerkracht met "Volgende" de volgende puzzel; één poging; eindscherm "EINDE" (DEC-003/008).
-- Puzzel A: één klik is het antwoord, geen "Klaar"; B en C hebben een bevestiging (DEC-009).
+- Puzzel A: één klik is het antwoord, geen "Klaar"; B en C hebben een bevestiging (DEC-009). Alleen de leerkracht speelt het geluid van A af (DEC-012).
 - Deelname: geen late join; de leerkracht kan een speler verwijderen (DEC-010).
 - Eerste versie: vaste seed-set, geen puzzelbeheer of uploads; minstens 30 spelers per sessie (DEC-011).
 - Noodrem: de leerkracht kan geforceerd doorgaan; niet-beantwoord telt als niet goed (DEC-006).
@@ -59,6 +60,7 @@ Deze dingen zijn al besloten of vastgesteld en hoeven niet opnieuw:
 Bewust **niet** doen, tenzij een nieuw besluit het terugbrengt:
 
 - Leerlingaccounts of klassenbeheer.
+- Een account als voorwaarde om een sessie te hosten (DEC-013).
 - Open tekstvragen en vrije antwoorden.
 - Spelers die in hun eigen tempo of in vrije volgorde spelen.
 - Een verhaallijn, drie ruimtes, sleutels of deuren.

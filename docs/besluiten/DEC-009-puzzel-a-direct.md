@@ -19,7 +19,7 @@ Type **B** en **C** houden een expliciete bevestiging: bij B na het plaatsen van
 
 ## Gevolgen
 
-- De UI van SCR-07 heeft alleen afbeeldingen en een afspeelknop, geen bevestigknop.
+- De UI van SCR-07 heeft alleen afbeeldingen, geen afspeelknop en geen bevestigknop; het geluid bedient de leerkracht (DEC-012).
 - De speler ziet na de klik meteen het wachtscherm (SPEC-003).
 - De poging wordt direct server-side beoordeeld; er is geen tussenstand op de client.
 - De drempel ligt lager: één klik, één antwoord. Dat past bij de klassikale quizvorm.

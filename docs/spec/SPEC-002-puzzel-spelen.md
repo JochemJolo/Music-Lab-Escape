@@ -1,14 +1,14 @@
 # SPEC-002 — Puzzel spelen (type A, B, C)
 
-- **Status:** in review
-- **Actor:** speler
-- **Schermen:** SCR-07, SCR-08, SCR-09
-- **Eis in:** FO §5, [DEC-007](../besluiten/DEC-007-puzzeltype-c.md), [DEC-009](../besluiten/DEC-009-puzzel-a-direct.md)
-- **Gerelateerd:** DEC-003, SPEC-003
+- **Status:** vastgesteld
+- **Actor:** speler + leerkracht
+- **Schermen:** SCR-06, SCR-07, SCR-08, SCR-09
+- **Eis in:** FO §5, [DEC-007](../besluiten/DEC-007-puzzeltype-c.md), [DEC-009](../besluiten/DEC-009-puzzel-a-direct.md), [DEC-012](../besluiten/DEC-012-geluid-door-leerkracht.md)
+- **Gerelateerd:** DEC-003, SPEC-003, SPEC-006
 
 ## Doel
 
-De speler lost de puzzel van dit moment op met een aanwijsbare interactie: klikken bij A, slepen of tikken bij B, vier fragmenten koppelen bij C. De speler ziet nooit het juiste antwoord voordat de onthulling komt.
+De speler lost de puzzel van dit moment op met een aanwijsbare interactie: klikken bij A, slepen of tikken bij B, vier fragmenten koppelen bij C. Het geluid van type A bedient de leerkracht; de speler ziet nooit het juiste antwoord voordat de onthulling komt.
 
 ## Buiten scope
 
@@ -32,44 +32,47 @@ De speler lost de puzzel van dit moment op met een aanwijsbare interactie: klikk
 
 | # | Criterium | Bewijs |
 | --- | --- | --- |
-| AC-5 | De speler ziet 2 tot 4 instrumentafbeeldingen en kan het audiofragment starten en opnieuw starten. | Handmatige controle op SCR-07 |
+| AC-5 | De speler ziet 2 tot 4 instrumentafbeeldingen; het spelersscherm heeft **geen** afspeelknop en de props bevatten **geen** audiobestand of pad voor type A (DEC-012). | Feature-test op de props + handmatige controle op SCR-07 |
 | AC-6 | Precies één afbeelding is de juiste; de andere zijn fout. | Feature-test met de beoordeling |
 | AC-7 | Een klik op een afbeelding stuurt **direct** het antwoord in; er is geen **Klaar**-knop op SCR-07. | Feature-test + handmatige controle |
+| AC-8 | Alleen de leerkracht van de sessie kan de audio van de huidige type A-puzzel opvragen en opnieuw afspelen; een speler of bezoeker krijgt 403 (DEC-012). | Feature-test + handmatige controle op SCR-06 |
 
 ### Type B — welke soort is dit?
 
 | # | Criterium | Bewijs |
 | --- | --- | --- |
-| AC-8 | De speler ziet één instrument en meerdere soortvakken; hij kan het instrument naar een vak slepen of eerst het instrument en dan het vak aantikken. | Handmatige controle op SCR-08 |
-| AC-9 | Precies één soortvak is juist; een instrument kan maar in één vak tegelijk staan. | Feature-test |
-| AC-10 | Zonder gekozen vak is **Klaar** niet beschikbaar. | Feature-test / handmatige controle |
+| AC-9 | De speler ziet één instrument en meerdere soortvakken; hij kan het instrument naar een vak slepen of eerst het instrument en dan het vak aantikken. | Handmatige controle op SCR-08 |
+| AC-10 | Precies één soortvak is juist; een instrument kan maar in één vak tegelijk staan. | Feature-test |
+| AC-11 | Zonder gekozen vak is **Klaar** niet beschikbaar. | Feature-test / handmatige controle |
 
 ### Type C — 4 fragmenten aan 4 instrumenten
 
 | # | Criterium | Bewijs |
 | --- | --- | --- |
-| AC-11 | De puzzel heeft precies 4 fragmenten en 4 instrumenten; elk fragment heeft een eigen afspeelknop. | Feature-test op de data |
-| AC-12 | Elk fragment kan aan maximaal één instrument worden gekoppeld; een instrument kan maximaal één fragment krijgen. | Feature-test |
-| AC-13 | **Klaar** is pas beschikbaar als alle 4 fragmenten zijn geplaatst. | Feature-test / handmatige controle |
-| AC-14 | Het antwoord bestaat uit 4 `fragment_id` → `option_id`-paren. | Feature-test op de payload |
-| AC-15 | 3 van 4 paren goed is **fout**; alleen 4 van 4 goed is goed. | Unit-test op de beoordeling |
-| AC-16 | De volgorde van de fragmenten en instrumenten op het scherm verraadt de koppeling niet. | Handmatige controle met een vaste set |
+| AC-12 | De puzzel heeft precies 4 fragmenten en 4 instrumenten; elk fragment heeft een eigen afspeelknop. | Feature-test op de data |
+| AC-13 | Elk fragment kan aan maximaal één instrument worden gekoppeld; een instrument kan maximaal één fragment krijgen. | Feature-test |
+| AC-14 | **Klaar** is pas beschikbaar als alle 4 fragmenten zijn geplaatst. | Feature-test / handmatige controle |
+| AC-15 | Het antwoord bestaat uit 4 `fragment_id` → `option_id`-paren. | Feature-test op de payload |
+| AC-16 | 3 van 4 paren goed is **fout**; alleen 4 van 4 goed is goed. | Unit-test op de beoordeling |
+| AC-17 | De volgorde van de fragmenten en instrumenten op het scherm verraadt de koppeling niet. | Handmatige controle met een vaste set |
 
 ## Randgevallen
 
 - **Fout gesleept:** het fragment gaat terug naar zijn plek of blijft niet aan een verkeerd instrument hangen; de speler kan opnieuw proberen vóór **Klaar**.
 - **Misklik bij A:** de klik is het antwoord en dus definitief; de speler ziet daarna het wachtscherm (DEC-009).
-- **Dubbel tikken op Klaar:** er ontstaat hooguit één poging (SPEC-003).
-- **Audio geblokkeerd door de browser:** de speler ziet een knop om het geluid te starten; er is altijd een zichtbare afspeelknop.
+- **Geluid start niet bij de leerkracht:** de afspeelknop blijft zichtbaar en opnieuw proberen is toegestaan; de klas wacht intussen. Er is geen automatische start.
+- **Speler opent de host-audioroute:** 403, de audio blijft alleen voor de leerkracht (DEC-012).
+- **Dubbel tikken op Klaar (B/C):** er ontstaat hooguit één poging (SPEC-003).
 - **Puzzel zonder geldige data** (bijv. C met 3 paren): de server weigert de sessie te starten; dit is een datafout, geen spelersfout.
 
 ## Ontwerp
 
-- [SCR-07/08/09](../ontwerp/README.md#schermregister)
+- [SCR-06, SCR-07/08/09](../ontwerp/README.md#schermregister)
+- [TO §4 Routes](../technisch-ontwerp.md#4-routes-concept)
 - [TO §5 Domeinmodel](../technisch-ontwerp.md#5-domeinmodel-concept)
-- [DEC-007](../besluiten/DEC-007-puzzeltype-c.md)
+- [DEC-007](../besluiten/DEC-007-puzzeltype-c.md), [DEC-012](../besluiten/DEC-012-geluid-door-leerkracht.md)
 
 ## Open punten
 
-- Type A heeft geen bevestiging; B en C houden **Klaar** (DEC-009, bevestigd).
 - Aantal soortvakken bij B en de exacte feedback bij een foute drop zijn inhoud/ontwerp, geen schema.
+- Geluid van type A is host-only; type C houdt eigen afspeelknoppen per fragment (DEC-012).

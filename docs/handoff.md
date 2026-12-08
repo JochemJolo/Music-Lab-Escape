@@ -1,12 +1,12 @@
 # Handoff — Music Lab Escape Room
 
-> **Opgesteld:** 2026-12-08 · **Branch:** `main` · **HEAD:** `c8b6aba`
+> **Opgesteld:** 2026-12-08 · **Branch:** `main` · **HEAD:** `0e3e142`
 > **Voor:** een sessie met verse context. Lees dit bestand eerst, daarna `AGENTS.md`.
-> **Status van de repo:** documentatie- en skilllaag aanwezig, basischecks groen, **nog niet gecommit**. Geen spelcode.
+> **Status van de repo:** documentatie- en skilllaag aanwezig en gecommit t/m `0e3e142`; de **DEC-012/013**-wijzigingen en de status `vastgesteld` van SPEC-001–005 staan nog open. Basischecks groen. Geen spelcode.
 
 ## 1. Waar het project staat
 
-- `music-Lab/` is een Laravel 13 + Inertia 3 + React 19 + TypeScript + Tailwind 4-starterkit met Fortify. Alleen `welcome`, `dashboard`, auth- en settingspagina's, één `User`-model en de users/cache/jobs-migraties.
+- `music-Lab/` is een Laravel 13 + Inertia 3 + React 19 + TypeScript + Tailwind 4-starterkit met Fortify. Alleen `welcome`, `dashboard`, auth- en settingspagina's, één `User`-model en de users/cache/jobs-migraties. De auth-pagina's zijn **optioneel**; het spel start zonder login (DEC-013).
 - **Er bestaat nog geen speldomein:** geen `Session`, `Player`, `Puzzle`, `PuzzleFragment`, `Attempt`, geen policies, geen spelroutes.
 - De documentatie in `docs/` is de onderhoudbare bron; `Before the start/` is historisch en wordt niet bewerkt.
 
@@ -24,6 +24,8 @@
 | [DEC-009](besluiten/DEC-009-puzzel-a-direct.md) | Puzzel A: één klik is direct het antwoord, geen "Klaar"; B en C hebben een bevestiging |
 | [DEC-010](besluiten/DEC-010-deelname-regels.md) | Geen late join; de leerkracht **kan een speler verwijderen**, ook tijdens het spel |
 | [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md) | Eerste versie: **vaste seed-set**, geen puzzelbeheer/uploads; **minstens 30 spelers** per sessie |
+| [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md) | Geluid bij puzzel A speelt **alleen de leerkracht** af, via een host-only route; spelers krijgen geen audiobestand |
+| [DEC-013](besluiten/DEC-013-geen-account-nodig.md) | Een sessie starten kan **zonder account**; de host bestuurt zijn sessie met een hostsleutel |
 | [DEC-001](besluiten/DEC-001-documentautoriteit.md) | Afgewezen (FO in alles leidend) |
 
 Kort: een klassikale muziekquiz. Elke speler ziet dezelfde puzzel, stuurt één antwoord in, en zodra de laatste dat doet (of de leerkracht forceert) volgt de onthulling. De leerkracht drukt daarna op "Volgende". Na de laatste puzzel staat er "EINDE".
@@ -31,7 +33,6 @@ Kort: een klassikale muziekquiz. Elke speler ziet dezelfde puzzel, stuurt één 
 ## 3. Datamodel in één blik
 
 ```text
-User 1──* Session (host)
 Session 1──* Player
 Session 1──1 PuzzleSet
 PuzzleSet 1──* Puzzle
@@ -41,7 +42,7 @@ Player 1──* Attempt
 Puzzle 1──* Attempt           (uniek per speler per puzzel)
 ```
 
-`Player` heeft `removed_at` voor zacht verwijderen (DEC-010). Geen `Room`, geen sleutels, geen deuren, geen per-speler voortgang door de puzzels.
+`Player` heeft `removed_at` voor zacht verwijderen (DEC-010). `Session` heeft een `host_token_hash` en geen `user_id` (DEC-013). Geen `Room`, geen sleutels, geen deuren, geen per-speler voortgang door de puzzels.
 
 ## 4. Wat de vorige sessies hebben gedaan
 
@@ -49,14 +50,14 @@ Puzzle 1──* Attempt           (uniek per speler per puzzel)
 2. `AGENTS.md` geschreven met routine, checks en grenzen.
 3. `docs/` opgezet: projectplan, FO, TO, glossary, besluitenregister, bevindingenregister, ontwerpregister, spec-index, MAP met T1…T10 en bronnenoverzicht.
 4. Baseline gerepareerd: PHPStan crashte op de 128M-limiet (nu `--memory-limit=512M` in `composer.json`) en vijf frontend-bestanden waren niet geformatteerd.
-5. DEC-002 t/m DEC-011 vastgelegd; alle documentatie daarop aangepast.
-6. Zes specs geschreven (SPEC-001 t/m SPEC-006), alle op **in review**; SPEC-010 op **uitgesteld**.
+5. DEC-002 t/m DEC-013 vastgelegd; alle documentatie daarop aangepast.
+6. Vijf specs **vastgesteld** (SPEC-001 t/m SPEC-005); SPEC-006 staat op **in review**; SPEC-007 **vervallen** (geen login nodig); SPEC-010 **uitgesteld**.
 
 ## 5. Wat **niet** is gedaan
 
 - Geen spelcode, migraties, modellen, routes of tests.
-- De zes specs zijn geschreven maar **nog niet vastgesteld**; de eigenaar moet ze nog reviewen.
-- Niets gecommit, gepusht of gemerged.
+- SPEC-001 t/m SPEC-005 zijn **vastgesteld**; SPEC-006 moet nog gereviewd worden.
+- De DEC-012/013-wijzigingen en de statuswijzigingen van SPEC-001–005 zijn nog **niet gecommit**; er is niets gepusht of gemerged.
 - T3, T6, T7 en T8 zijn open. T5 en T10 zijn beantwoord.
 
 ## 6. Checks: huidige stand
@@ -88,14 +89,16 @@ Daarmee is er een werkende verticale slice: leerkracht start een sessie met de s
 ## 9. Bekende risico's
 
 1. **`music-Lab/package.json` en `package-lock.json` waren al gewijzigd** vóór de eerste sessie (`vite-plus` van `1.4.0` naar `^1.8.0`). Niet van de agent. Bewust committen of terugdraaien.
-2. **Alles is nog untracked/uncommitted.** Bepaal eerst of het werk uit de vorige sessies al gecommit is.
+2. **De docs zijn gecommit in `0e3e142`;** de DEC-012/013-wijzigingen en de status `vastgesteld` van SPEC-001–005 staan nog open. Vraag de eigenaar of die gecommit moeten worden.
 3. **De wireframes passen bij de klassikale flow**, maar de vraag- en antwoordschermen zijn gemaakt voor meerkeuze/open tekst. Ze moeten opnieuw voor A, B en C.
 4. **FO §2, §6, §8 en §10 zijn niet leidend** en §2 is vervallen. Gebruik ze niet als bron voor gedrag.
 5. **Naam:** "Music Lab Escape Room" beschrijft het spel niet meer. Hernoemen is een aparte keuze, geen eis.
-6. **Gebruikersnaam is bijna een persoonsgegeven.** Voornaam of nicknaam, geen achternaam; bewaartermijn en verwijderen staan open in T7.
+6. **Gebruikersnaam is bijna een persoonsgegeven.** Voornaam of nicknaam, geen achternaam; de bewaartermijn staat open in T7 (verwijderen is geregeld in DEC-010).
 7. **Schaal:** DEC-011 eist 30+ spelers per sessie. Test niet met 8; ontwerp en meet met 30+.
 8. **Puzzel A is onvergefelijk:** één klik is het antwoord (DEC-009). Dat is bewust, maar vraagt om grote, goed gescheiden raakvlakken.
-9. **Warehouse-check is niet byte-exact** door `core.autocrlf=true`; de commits kloppen wel.
+9. **Audio van type A is host-only** (DEC-012): nooit als publiek bestand serveren of per ongeluk in de spelersprops zetten. Type C-audio is bewust wel voor spelers bereikbaar.
+10. **De host heeft geen account, alleen een hostsleutel** (DEC-013). Wie de cookie kwijt is, kan die sessie niet meer besturen en moet een nieuwe starten; bouw geen impliciete login-afhankelijkheid in de hostroutes.
+11. **Warehouse-check is niet byte-exact** door `core.autocrlf=true`; de commits kloppen wel.
 
 ## 10. Grenzen voor de volgende sessie
 
@@ -109,6 +112,6 @@ Daarmee is er een werkende verticale slice: leerkracht start een sessie met de s
 
 ## 11. Eerste drie acties
 
-1. `git status --short` en `git log --oneline -5`; bepaal of het docs/skills-werk al gecommit is.
-2. Laat de eigenaar SPEC-001 t/m SPEC-006 reviewen en zet ze op `vastgesteld`.
+1. `git status --short` en `git log --oneline -5`; de DEC-012/013-docswijzigingen staan nog open. Vraag de eigenaar of die eerst gecommit moeten worden.
+2. Laat de eigenaar **SPEC-006** reviewen en op `vastgesteld` zetten; SPEC-001 t/m SPEC-005 zijn al vastgesteld.
 3. Begin daarna de eerste slice: join-flow met unieke gebruikersnaam en de wachtkamer.

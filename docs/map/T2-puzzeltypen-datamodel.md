@@ -4,7 +4,7 @@
 - **Status:** beantwoord
 - **Eigenaar:** eigenaar/opdrachtgever
 - **Prerequisites:** T1 (beantwoord)
-- **Gerelateerd:** [DEC-007](../besluiten/DEC-007-puzzeltype-c.md), [DEC-005](../besluiten/DEC-005-individuele-spelers.md), FO §5, SPEC-002
+- **Gerelateerd:** [DEC-007](../besluiten/DEC-007-puzzeltype-c.md), [DEC-012](../besluiten/DEC-012-geluid-door-leerkracht.md), [DEC-005](../besluiten/DEC-005-individuele-spelers.md), FO §5, SPEC-002
 
 ## Vraag
 
@@ -16,7 +16,7 @@ Vastgelegd in DEC-007:
 
 | Type | Opdracht | Interactie | Aantal |
 | --- | --- | --- | --- |
-| A | Welk instrument hoor je? | Geluid afspelen, één afbeelding aanklikken | 2–4 opties |
+| A | Welk instrument hoor je? | **Leerkracht** speelt het geluid af (DEC-012); speler klikt één afbeelding aan | 2–4 opties |
 | B | Welke soort is dit? | Instrument naar het juiste soortvak slepen; tikken kan ook | Soortvakken, één juist |
 | C | Fragmenten aan instrumenten koppelen | 4 fragmenten naar 4 instrumenten slepen | **precies 4 paren, alles goed** |
 

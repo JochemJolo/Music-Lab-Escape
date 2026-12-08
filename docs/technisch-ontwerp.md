@@ -1,8 +1,8 @@
 # Technisch ontwerp — Music Lab Escape Room
 
-> **Status:** in opbouw · **Versie:** 0.4 · **Bijgewerkt:** 2026-12-08
+> **Status:** in opbouw · **Versie:** 0.5 · **Bijgewerkt:** 2026-12-08
 > **Leidend voor:** architectuur, domeinmodel, routes, beveiliging, teststrategie
-> **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-008](besluiten/DEC-008-volgende-puzzel.md) — klassikaal, individuele spelers, automatische onthulling, geen `Room`
+> **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-008](besluiten/DEC-008-volgende-puzzel.md), [DEC-009](besluiten/DEC-009-puzzel-a-direct.md), [DEC-010](besluiten/DEC-010-deelname-regels.md), [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md), [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md), [DEC-013](besluiten/DEC-013-geen-account-nodig.md) — klassikaal, individuele spelers, host zonder account, geen `Room`
 > **Bron:** `Before the start/Mijn Technisch ontwerp.png`, `Before the start/Technisch ontwerp van AI.png`, starter kit in `music-Lab/`
 >
 > Dit document groeit mee met de code. Elk onderdeel dat nog niet is besloten, staat expliciet als **open** gemarkeerd en verwijst naar een ticket in [MAP.md](MAP.md). Vul een open punt niet stilzwijgend in tijdens het bouwen: eerst een besluit in [besluiten/](besluiten/README.md), dan code.
@@ -14,7 +14,7 @@
 | Taal/framework | Laravel 13 (PHP 8.4) | Vast (starter kit) |
 | Frontend | Inertia 3 + React 19 + TypeScript | Vast (starter kit) |
 | Styling | Tailwind 4 + Radix-componenten | Vast (starter kit) |
-| Auth | Laravel Fortify | Vast (starter kit) |
+| Auth | Laravel Fortify (aanwezig, **niet nodig voor het spel**) | Aanwezig, optioneel — DEC-013 |
 | Router/typing | Wayfinder | Vast (starter kit) |
 | Database | SQLite lokaal; productie nader te bepalen | **Open** — MAP T8 |
 | Realtime | Polling of broadcasting | **Open** — MAP T3 |
@@ -46,9 +46,9 @@ Inertia-props → React-pagina's (resources/js/pages)
 
 | Rol | Herkomst | Mag |
 | --- | --- | --- |
-| Leerkracht | Ingelogde `User` | Sessie starten, puzzelset kiezen, spel starten, geforceerd doorgaan, volgende puzzel starten, klasstatistiek zien, puzzels beheren |
+| Leerkracht | Iedereen die een sessie start; **geen account** (DEC-013) | Sessie starten, puzzelset kiezen, spel starten, geluid van type A afspelen, geforceerd doorgaan, volgende puzzel starten, speler verwijderen, klasstatistiek zien |
 | Speler | Anoniem, via sessiecode + gebruikersnaam | Meedoen aan één sessie, één antwoord per puzzel insturen, onthulling en eindscherm zien |
-| Bezoeker | Niet ingelogd | Startscherm, code invullen, inloggen |
+| Bezoeker | Niet ingelogd, geen sessie | Startscherm, code invullen, sessie starten |
 
 Regels:
 
@@ -56,8 +56,9 @@ Regels:
 - Een speler heeft alleen een **gebruikersnaam**; binnen een sessie is die uniek (DEC-005).
 - Een speler krijgt een eigen, onraadbare deelname-token in de PHP-sessie of een signed cookie; de sessiecode is om mee te doen, niet om mee te authenticeren.
 - Elke schrijfactie van een speler controleert: hoort deze speler bij deze sessie, is het spel gestart, is deze puzzel nu aan de beurt, heeft hij nog geen poging gedaan?
-- Leerkrachtacties op een sessie controleren `sessie.user_id === auth()->id()` via een policy.
-- Rate limiting op het invoeren van sessiecodes en op antwoorden, om codes te raden en spam te voorkomen.
+- De leerkracht heeft **geen** account. Hostacties controleren de **hostsleutel** van de sessie (DEC-013), niet `auth()->id()`. Zonder sleutel: 403.
+- De hostsleutel zit in een `HttpOnly`-cookie met pad `/host`, `SameSite=Lax` en in productie `Secure`; nooit in de URL, de props of een spelersroute.
+- Rate limiting op het invoeren van sessiecodes, op antwoorden én op het aanmaken van sessies, om codes te raden en spam te voorkomen.
 
 ## 4. Routes (concept)
 
@@ -70,23 +71,25 @@ Regels:
 | GET | `/play` | speler | Huidige puzzel of onthulling |
 | POST | `/play/answer` | speler | Eén antwoord insturen |
 | GET | `/play/result` | speler | Eindscherm met "EINDE" |
-| GET | `/host/sessions` | leerkracht | Sessieoverzicht |
-| POST | `/host/sessions` | leerkracht | Sessie starten met puzzelset |
+| GET | `/host/sessions/create` | bezoeker | Puzzelsetkeuze; sessie aanmaken |
+| POST | `/host/sessions` | bezoeker | Sessie aanmaken met de seed-set; hostsleutel zetten |
 | GET | `/host/sessions/{session}` | leerkracht | Sessiescherm met code, spelers en klasstatistiek |
 | POST | `/host/sessions/{session}/start` | leerkracht | Spel starten |
 | POST | `/host/sessions/{session}/reveal` | leerkracht | Geforceerd doorgaan naar de onthulling (DEC-006) |
 | POST | `/host/sessions/{session}/next` | leerkracht | Volgende puzzel of, na de laatste, het eindscherm (DEC-008) |
+| GET | `/host/sessions/{session}/audio` | leerkracht | Audio van de huidige type A-puzzel streamen (DEC-012) |
 | DELETE | `/host/sessions/{session}/players/{player}` | leerkracht | Speler verwijderen (DEC-010) |
 | — | `/host/puzzles` | leerkracht | **Vervalt in v1** — vaste seed-set (DEC-011) |
 
 De definitieve paden, route-namen en Inertia-props worden per slice vastgelegd in de spec. Deze tabel is een richting, geen contract.
+
+De hostroutes staan **niet** achter de auth-middleware (DEC-013). Elke route met `{session}` controleert de hostsleutel uit de cookie; de route om een sessie aan te maken is openbaar maar rate-limited. De spelersroutes gebruiken het deelname-token, niet de hostsleutel.
 
 ## 5. Domeinmodel (concept)
 
 > **Na DEC-002/003/005/008:** geen `Room`, geen ruimtevoortgang, geen sleutels of deuren. De sessie heeft één gedeelde positie en fase; alle spelers zien dezelfde puzzel. De sessie gaat automatisch naar de onthulling zodra elke speler heeft geantwoord, of eerder als de leerkracht forceert (DEC-006); de leerkracht start daarna de volgende puzzel (DEC-008).
 
 ```text
-User 1──* Session (host)
 Session 1──* Player
 Session 1──1 PuzzleSet        (gekozen bij het starten)
 PuzzleSet 1──* Puzzle         (met een vaste volgorde)
@@ -98,7 +101,7 @@ Puzzle 1──* Attempt
 
 | Entiteit | Kernvelden | Opmerking |
 | --- | --- | --- |
-| `Session` | code, status, started_at, finished_at, user_id, puzzle_set_id, current_puzzle_id, phase | Status: `waiting`, `playing`, `finished`. Fase: `question`, `revealed` |
+| `Session` | code, status, started_at, finished_at, host_token_hash, puzzle_set_id, current_puzzle_id, phase | Status: `waiting`, `playing`, `finished`. Fase: `question`, `revealed`. Geen `user_id`: de host is een gast met een hostsleutel (DEC-013) |
 | `Player` | naam, session_id, token, joined_at, removed_at | Alleen een gebruikersnaam; **uniek binnen de sessie** (DEC-005). Verwijderen is zacht: `removed_at` (DEC-010) |
 | `Puzzle` | type (`A`/`B`/`C`), vraag, audio, afbeelding, puzzle_set_id, volgorde | Type bepaalt de UI |
 | `PuzzleOption` | puzzle_id, label, afbeelding, is_correct, volgorde | A en B: antwoordopties met één juiste. C: de vier instrumenten, één juiste per fragment |
@@ -110,7 +113,10 @@ Puzzle 1──* Attempt
 
 Regels die in de domeinlaag horen:
 
+- Bij **type A** bevatten de spelersprops geen audiobestand of pad; alleen de hostroute mag de audio streamen (DEC-012).
+- Bij **type C** spelen spelers de vier fragmenten zelf af; die audio is bewust wel via het spelersscherm bereikbaar.
 - Een poging wordt altijd server-side beoordeeld; het juiste antwoord gaat niet mee naar de client vóór de onthulling.
+- De **hostsleutel** (`Session.host_token_hash`) is een onraadbare waarde; de database bewaart een hash, de browser van de host het origineel in een `HttpOnly`-cookie. De sleutel staat nooit in props, URL's of spelersroutes (DEC-013).
 - Een speler heeft **maximaal één poging per puzzel**. Na insturen staat het antwoord vast.
 - De **laatste** ingestuurde poging van de **actieve** spelers triggert de onthulling: fase `question` → `revealed`. De leerkracht kan dezelfde overgang forceren met de knop "Doorgaan" (DEC-006). Geen timer.
 - De onthulling blijft staan tot de leerkracht **"Volgende"** drukt; die zet de sessie naar de volgende puzzel en fase `question` (DEC-008).
@@ -147,9 +153,12 @@ De spelstate zelf is in beide gevallen leidend in de database. Realtime is allee
 - Een gebruikersnaam is uniek binnen een sessie; een dubbele naam wordt geweigerd met een duidelijke melding.
 - De leerkracht kan een speler verwijderen, ook tijdens het spel; die telt daarna niet meer mee (DEC-010).
 - Sessiecodes zijn kort genoeg om over te typen en lang genoeg om niet te raden; rate limiting op `/join`.
+- Sessies aanmaken is rate-limited; een gast-host hoeft niet in te loggen (DEC-013).
+- De hostsleutel is een geheim in een `HttpOnly`-cookie met pad `/host`; controleer hem bij elke hostactie en geef zonder sleutel 403. Een andere browser kan de sessie niet besturen, ook niet met de sessiecode.
 - CSRF via de standaard Laravel-middleware; geen custom token in JavaScript.
-- Uploads: validatie, limieten, geen uitvoerbare bestanden, geen user-controlled paden.
-- Autorisatie via policies, niet via verstopte knoppen in de UI.
+- Geen uploads in v1 (DEC-011); mediabestanden komen met de seed mee.
+- Autorisatie via policies of expliciete checks, niet via verstopte knoppen in de UI.
+- Audio van type A is alleen via de hostroute bereikbaar; spelers krijgen geen pad (DEC-012). Audio van type C is bewust wel voor spelers bereikbaar.
 - Resultaten zijn alleen zichtbaar voor de host van die sessie.
 - Bewaartermijn van sessies en resultaten: **open**, MAP T7.
 

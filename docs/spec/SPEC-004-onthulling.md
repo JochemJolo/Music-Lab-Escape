@@ -1,6 +1,6 @@
 # SPEC-004 — Automatische onthulling, geforceerd doorgaan en klassestatistiek
 
-- **Status:** in review
+- **Status:** vastgesteld
 - **Actor:** speler + leerkracht
 - **Schermen:** SCR-11, SCR-12, SCR-17
 - **Eis in:** [DEC-003](../besluiten/DEC-003-spelverloop.md), [DEC-006](../besluiten/DEC-006-geforceerd-doorgaan.md), [DEC-008](../besluiten/DEC-008-volgende-puzzel.md), [DEC-010](../besluiten/DEC-010-deelname-regels.md)

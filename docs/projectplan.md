@@ -1,6 +1,6 @@
 # Projectplan — Music Lab Escape Room
 
-> **Status:** leidend voor spelvorm, schermen, flow en rollen · **Versie:** 1.2 · **Bijgewerkt:** 2026-12-08
+> **Status:** leidend voor spelvorm, schermen, flow en rollen · **Versie:** 1.4 · **Bijgewerkt:** 2026-12-08
 > **Bron:** `Before the start/projectplan Music escape room.yaml`
 > **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md)
 >
@@ -8,13 +8,14 @@
 
 ## 1. Spelvorm
 
-- Eén leerkracht host een sessie met een sessiecode.
+- Eén leerkracht host een sessie met een sessiecode, **zonder account** (DEC-013).
 - Spelers joinen met de code en een **gebruikersnaam**; ze hebben geen account nodig (DEC-005).
 - Joinen kan alleen voordat het spel start; late join bestaat niet (DEC-010).
 - De leerkracht kan een speler verwijderen (DEC-010).
 - De leerkracht start het spel.
 - Alle spelers zien dezelfde puzzel op hetzelfde moment.
 - Elke speler stuurt **één** antwoord in en wacht daarna.
+- De leerkracht speelt het geluid van puzzel A af; spelers hebben geen afspeelknop (DEC-012).
 - Zodra **alle** spelers hebben geantwoord, gaat de vraag automatisch naar de **onthulling**.
 - De leerkracht kan eerder doorgaan met de knop **"Doorgaan"** als een speler niet antwoordt (DEC-006).
 - Na de onthulling drukt de leerkracht op **"Volgende"** om de volgende puzzel te starten (DEC-008).
@@ -29,7 +30,7 @@ Letterlijke eisen uit het oorspronkelijke plan, met de status na DEC-002.
 
 | Prioriteit | Eis | Status na DEC-002 |
 | --- | --- | --- |
-| Moet | Startscherm met drie keuzes: inloggen (rechtsboven, voor leerkracht), sessie starten, sessiecode invullen. Sessie starten en code invullen zijn aparte pagina's | Leidend |
+| Moet | Startscherm met drie keuzes: inloggen (rechtsboven, **optioneel**), sessie starten, sessiecode invullen. Sessie starten en code invullen zijn aparte pagina's | Leidend; inloggen is niet nodig (DEC-013) |
 | Moet | Sessiescherm (host) met sessiecode en aantal deelnemers | Leidend |
 | Moet | Codescherm: tekstbalk waar de speler de code invult | Leidend |
 | Moet | Vragenlijstkeuzescherm, alleen zichtbaar voor degene die de sessie start | Leidend, heet nu **puzzelsetkeuze** |
@@ -38,7 +39,7 @@ Letterlijke eisen uit het oorspronkelijke plan, met de status na DEC-002.
 | Moet | Goedscherm (groen, vinkje, jouw antwoord) en foutscherm (rood, kruis, goede antwoord en jouw antwoord) | Leidend |
 | Moet | Goedeantwoordscherm: vraag, goede antwoord, aantal spelers met het goede antwoord | **Weer geldig** (synchrone flow) |
 | Moet | Eindscherm, voor iedereen gelijk, met een eindwoord | Leidend; toont alleen **"EINDE"** (DEC-003) |
-| Zou moeten | Leerkrachtomgeving: inloggen, vragen, audio en iconen toevoegen | **Uitgesteld:** vaste seed-set in v1 (DEC-011) |
+| Zou moeten | Leerkrachtomgeving: inloggen, vragen, audio en iconen toevoegen | **Niet nodig in v1:** geen account nodig (DEC-013); vaste seed-set (DEC-011) |
 | Kan | Eigen achtergronden uploaden | Open — T6 |
 
 ## 3. Wat het projectplan niet regelt

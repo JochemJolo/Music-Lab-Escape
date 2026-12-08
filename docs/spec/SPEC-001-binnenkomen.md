@@ -1,9 +1,9 @@
 # SPEC-001 — Binnenkomen: code + gebruikersnaam, wachtkamer
 
-- **Status:** in review
+- **Status:** vastgesteld
 - **Actor:** speler
 - **Schermen:** SCR-01, SCR-03, SCR-04
-- **Eis in:** projectplan §1, [DEC-005](../besluiten/DEC-005-individuele-spelers.md), [DEC-010](../besluiten/DEC-010-deelname-regels.md), FO §3
+- **Eis in:** projectplan §1, [DEC-005](../besluiten/DEC-005-individuele-spelers.md), [DEC-010](../besluiten/DEC-010-deelname-regels.md), [DEC-013](../besluiten/DEC-013-geen-account-nodig.md), FO §3
 - **Gerelateerd:** DEC-003, MAP T7
 
 ## Doel
@@ -12,7 +12,7 @@ Een kind komt met alleen een sessiecode en een zelfgekozen gebruikersnaam in de 
 
 ## Buiten scope
 
-- Inloggen als leerkracht (SPEC-007).
+- Inloggen en accounts: **niet nodig** (DEC-013); SPEC-007 vervalt.
 - Een sessie aanmaken (SPEC-006).
 - Antwoorden insturen (SPEC-003).
 - Resultaten of statistiek.
@@ -22,7 +22,7 @@ Een kind komt met alleen een sessiecode en een zelfgekozen gebruikersnaam in de 
 
 | # | Criterium | Bewijs |
 | --- | --- | --- |
-| AC-1 | Het startscherm toont drie ingangen: **Sessie starten**, **Code invullen** en **Inloggen**. | Handmatige controle op SCR-01 |
+| AC-1 | Het startscherm toont de ingangen **Sessie starten** en **Code invullen**; inloggen is optioneel en geen voorwaarde om te spelen of te hosten (DEC-013). | Handmatige controle op SCR-01 |
 | AC-2 | Het codescherm vraagt om een sessiecode en een gebruikersnaam; beide velden hebben een zichtbaar label. | Handmatige controle op SCR-03 |
 | AC-3 | Een onbekende of gesloten sessiecode wordt geweigerd met een Nederlandse melding; er wordt geen speler aangemaakt. | Feature-test |
 | AC-4 | Een lege of te lange gebruikersnaam wordt geweigerd met een Nederlandse melding. | Feature-test met randwaarden |

@@ -1,6 +1,6 @@
 # SPEC-005 — Eindscherm met "EINDE"
 
-- **Status:** in review
+- **Status:** vastgesteld
 - **Actor:** speler + leerkracht
 - **Schermen:** SCR-14
 - **Eis in:** [DEC-003](../besluiten/DEC-003-spelverloop.md), [DEC-008](../besluiten/DEC-008-volgende-puzzel.md)

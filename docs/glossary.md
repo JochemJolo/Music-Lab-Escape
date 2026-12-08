@@ -10,8 +10,9 @@ Eén term per begrip. Gebruik deze woorden in het FO, het TO, de specs, de code 
 | **Gebruikersnaam** | De naam die een speler bij het joinen kiest; uniek binnen de sessie. | Account, login, e-mailadres |
 | **Groepje** | Vervallen (DEC-005): spelers spelen individueel. | Speler |
 | **Team** | Vervallen (DEC-005); heet nu `Player`. | Speler |
-| **Leerkracht** | De ingelogde host die de sessie start en volgt. | Beheerder van de hele installatie |
-| **Host** | Rol van de leerkracht binnen een sessie. | Server |
+| **Leerkracht** | De host die de sessie start en volgt; **geen account nodig** (DEC-013). | Beheerder van de hele installatie |
+| **Host** | Rol van de leerkracht binnen een sessie; bestuurt de sessie met de hostsleutel. | Server |
+| **Hostsleutel** | Onraadbare sleutel waarmee de host zijn sessie bestuurt; zit in een `HttpOnly`-cookie, nooit bij spelers (DEC-013). | Sessiecode, wachtwoord |
 | **Ruimte** | Vervallen (DEC-002/004): geen databegrip en geen verhaal meer. | Level, scherm, `Room` |
 | **Puzzel** | Eén opdracht binnen een puzzelset. | Vraag (dat is de tekst op het scherm) |
 | **Puzzeltype** | A (instrument horen), B (soort kiezen), C (fragmenten koppelen). | Moeilijkheidsgraad |

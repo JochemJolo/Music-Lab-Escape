@@ -1,6 +1,6 @@
 # SPEC-003 — Antwoord insturen en wachten
 
-- **Status:** in review
+- **Status:** vastgesteld
 - **Actor:** speler
 - **Schermen:** SCR-10
 - **Eis in:** [DEC-003](../besluiten/DEC-003-spelverloop.md), [DEC-005](../besluiten/DEC-005-individuele-spelers.md)

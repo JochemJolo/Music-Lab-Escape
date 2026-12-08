@@ -1,9 +1,9 @@
 # Functioneel ontwerp — Music Lab Escape Room
 
-> **Status:** gedeeltelijk leidend · **Versie:** 1.3 · **Bijgewerkt:** 2026-12-08
+> **Status:** gedeeltelijk leidend · **Versie:** 1.5 · **Bijgewerkt:** 2026-12-08
 > **Opdrachtgever:** Shihab · **Opsteller:** [naam invullen]
 > **Bron:** `Before the start/Functioneel ontwerp Music Lab Escape Room.docx`
-> **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-004](besluiten/DEC-004-verhaal-schrappen.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-009](besluiten/DEC-009-puzzel-a-direct.md), [DEC-010](besluiten/DEC-010-deelname-regels.md), [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md)
+> **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-004](besluiten/DEC-004-verhaal-schrappen.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-009](besluiten/DEC-009-puzzel-a-direct.md), [DEC-010](besluiten/DEC-010-deelname-regels.md), [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md), [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md), [DEC-013](besluiten/DEC-013-geen-account-nodig.md)
 >
 > **Reikwijdte na DEC-002/004/005/007:** dit document is alleen leidend voor **§5 (de drie puzzeltypen)** en het **contentmodel zonder `Room`**. Spelvorm, schermen, flow en rollen komen uit het [projectplan](projectplan.md); de schermen zelf staan in het [ontwerpregister](ontwerp/README.md). §2 (ruimtes) is **vervallen** (DEC-004). §6 (sleutel/deur), §8 (eigen tempo) en §10 (schermen) zijn **niet** leidend: zie [DEC-003](besluiten/DEC-003-spelverloop.md) en [DEC-004](besluiten/DEC-004-verhaal-schrappen.md).
 >
@@ -39,7 +39,7 @@ Het Music Lab bestaat uit **drie ruimtes**. In elke ruimte lost het groepje een 
 
 ### Puzzel A — Welk instrument hoor je?
 
-De speler hoort een kort geluidsfragment en ziet 2 tot 4 afbeeldingen van instrumenten. De speler klikt het juiste instrument aan. Die klik is **direct het antwoord**: er is geen bevestigknop (DEC-009). Het geluid mag opnieuw worden afgespeeld.
+De **leerkracht** speelt een kort geluidsfragment af voor de hele klas (DEC-012). De speler ziet 2 tot 4 afbeeldingen van instrumenten en klikt het juiste instrument aan. Die klik is **direct het antwoord**: er is geen bevestigknop (DEC-009). De leerkracht kan het geluid opnieuw starten; het spelersscherm heeft geen afspeelknop en ontvangt geen audiobestand.
 
 ### Puzzel B — Welke soort is dit?
 
@@ -67,7 +67,7 @@ De puzzel is pas **goed als alle vier de koppelingen kloppen**. Er is geen deels
 
 ## 7. Sessie en rollen
 
-- De leerkracht logt in, start een sessie en kiest een puzzelset.
+- De leerkracht start **zonder account** een sessie en kiest een puzzelset (DEC-013).
 - Het sessiescherm toont de sessiecode en het aantal deelnemende spelers.
 - Elke speler vult op een eigen scherm de sessiecode en een gebruikersnaam in. Een account is niet nodig (DEC-005).
 - Joinen kan alleen voordat het spel start; late join bestaat niet (DEC-010).
@@ -97,7 +97,7 @@ De puzzel is pas **goed als alle vier de koppelingen kloppen**. Er is geen deels
 | Speler | Puzzel oplossen (A klikken, B slepen, C koppelen) |
 | Speler | Geluid opnieuw afspelen |
 | Speler | Onthulling zien en daarna het eindscherm |
-| Leerkracht | Inloggen |
+| Leerkracht | Inloggen — **optioneel**, niet nodig om te hosten (DEC-013) |
 | Leerkracht | Sessie starten en puzzelset kiezen |
 | Leerkracht | Geforceerd doorgaan als een speler niet antwoordt |
 | Leerkracht | Klassestatistiek per puzzel zien |
@@ -108,13 +108,13 @@ De puzzel is pas **goed als alle vier de koppelingen kloppen**. Er is geen deels
 
 | Scherm | Voor wie | Inhoud |
 | --- | --- | --- |
-| Startscherm | Iedereen | Titel, knop Sessie starten, knop Code invullen, inloggen rechtsboven |
-| Inlogscherm | Leerkracht | E-mailadres, wachtwoord, knop Inloggen |
+| Startscherm | Iedereen | Titel, knop Sessie starten, knop Code invullen, inloggen optioneel rechtsboven |
+| Inlogscherm | Leerkracht | Optioneel; niet nodig voor het spel (DEC-013). E-mailadres, wachtwoord, knop Inloggen |
 | Puzzelsetkeuze | Leerkracht | Lijst met puzzelsets, knop Kies |
-| Sessiescherm | Leerkracht | Sessiecode groot, aantal spelers, lijst met gebruikersnamen, knop Start spel, knop Doorgaan, verwijderknop per speler |
+| Sessiescherm | Leerkracht | Sessiecode groot, aantal spelers, lijst met gebruikersnamen, knop Start spel, knop Doorgaan, knop Speel geluid (type A), verwijderknop per speler |
 | Codescherm | Speler | Tekstbalk voor de sessiecode, tekstbalk voor de gebruikersnaam, knop Meedoen |
 | Wachtkamer | Speler | Tekst "Even wachten tot de leerkracht start", gebruikersnaam |
-| Puzzelscherm A | Speler | Knop om geluid af te spelen, 2 tot 4 afbeeldingen van instrumenten |
+| Puzzelscherm A | Speler | 2 tot 4 afbeeldingen van instrumenten; **geen afspeelknop** (DEC-012) |
 | Puzzelscherm B | Speler | Instrument in het midden, vakken met soorten |
 | Puzzelscherm C | Speler | 4 fragmenten met afspeelknoppen, 4 instrumenten als doelvak |
 | Wachtscherm | Speler | Laadicoon en het gekozen antwoord |

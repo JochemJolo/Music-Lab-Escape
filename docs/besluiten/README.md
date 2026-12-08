@@ -38,6 +38,8 @@ Een besluit met status `open` of `voorgesteld` is **geen** eis. Bouw er niet op 
 | [DEC-009](DEC-009-puzzel-a-direct.md) | Puzzel A verstuurt direct, zonder "Klaar" | besloten | 2026-12-08 |
 | [DEC-010](DEC-010-deelname-regels.md) | Geen late join; leerkracht kan een speler verwijderen | besloten | 2026-12-08 |
 | [DEC-011](DEC-011-seed-set-en-schaal.md) | Eerste versie: vaste seed-set en minimaal 30 spelers | besloten | 2026-12-08 |
+| [DEC-012](DEC-012-geluid-door-leerkracht.md) | Geluid bij puzzel A speelt alleen de leerkracht af | besloten | 2026-12-08 |
+| [DEC-013](DEC-013-geen-account-nodig.md) | Een sessie starten kan zonder account | besloten | 2026-12-08 |
 
 ## Nog geen besluit
 
