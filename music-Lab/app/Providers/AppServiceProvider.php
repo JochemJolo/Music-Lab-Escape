@@ -44,6 +44,17 @@ class AppServiceProvider extends ServiceProvider
                     'puzzle_set_id' => 'Je hebt te veel sessies achter elkaar gestart. Probeer het over een minuut opnieuw.',
                 ])
                 ->withHeaders($headers)));
+
+        // Antwoorden zijn rate-limited per browsersessie, zodat één speler
+        // niet tientallen pogingen kan blijven sturen (TO §3).
+        RateLimiter::for('answers', fn (Request $request): Limit => Limit::perMinute(60)
+            ->by($request->session()->getId())
+            ->response(fn (Request $request, array $headers) => redirect()
+                ->route('play.show')
+                ->withErrors([
+                    'answer' => 'Je antwoordt te snel. Probeer het zo meteen opnieuw.',
+                ])
+                ->withHeaders($headers)));
     }
 
     /**

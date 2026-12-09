@@ -72,6 +72,21 @@ De speler lost de puzzel van dit moment op met een aanwijsbare interactie: klikk
 - [TO §5 Domeinmodel](../technisch-ontwerp.md#5-domeinmodel-concept)
 - [DEC-007](../besluiten/DEC-007-puzzeltype-c.md), [DEC-012](../besluiten/DEC-012-geluid-door-leerkracht.md)
 
+## Implementatie (2026-12-09)
+
+### Type A
+
+- Routes: `GET /play` toont alleen de puzzel van de huidige sessiepositie; `POST /play/answer` bewaart één poging. Een speler zonder deelname krijgt bij het antwoorden 403; op `/play` gaat hij terug naar `/join`.
+- Server: `PuzzleController` bepaalt de huidige puzzel en fase; `PuzzleAnswerService` beoordeelt en bewaart het antwoord. De props bevatten geen `is_correct`, geen audio- of afbeeldingspad en geen `audioUrl` (AC-2, AC-5).
+- Scherm: `resources/js/pages/play/puzzle.tsx` (SCR-07). Elke optie is een grote knop; één klik verstuurt direct, zonder **Klaar** (AC-7, DEC-009).
+- De placeholder-seed (DEC-014) heeft nog geen instrumentafbeeldingen. Het scherm toont daarom de labels van de opties; zodra echte afbeeldingen in de seed staan, moet dit scherm ze tonen. Dat is een inhoudelijk gat, geen open besluit.
+- Hostaudio en de 403 voor spelers waren al gedekt in SPEC-006; de audiotests staan in `HostSessionTest` (AC-8).
+- Tests: `tests/Feature/PlayPuzzleTest.php`.
+
+### Type B en C
+
+- Nog niet gebouwd. `PuzzleController` toont voor een B/C-puzzel een korte melding in plaats van een half werkend scherm; `PuzzleAnswerService` weigert die typen expliciet. De acceptatiecriteria AC-9 t/m AC-17 blijven open.
+
 ## Open punten
 
 - Aantal soortvakken bij B en de exacte feedback bij een foute drop zijn inhoud/ontwerp, geen schema.

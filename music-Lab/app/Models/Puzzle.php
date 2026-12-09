@@ -59,4 +59,12 @@ class Puzzle extends Model
     {
         return $this->hasMany(PuzzleFragment::class)->orderBy('position')->orderBy('id');
     }
+
+    /**
+     * @return HasMany<Attempt, $this>
+     */
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(Attempt::class);
+    }
 }

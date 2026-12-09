@@ -43,6 +43,15 @@ De speler stuurt precies één antwoord in voor de puzzel van dit moment en ziet
 - [SCR-10](../ontwerp/README.md#schermregister)
 - [TO §5 Domeinmodel](../technisch-ontwerp.md#5-domeinmodel-concept)
 
+## Implementatie (2026-12-09)
+
+- Type A is gebouwd samen met SPEC-002: `POST /play/answer` slaat één `Attempt` op (`player_id`, `puzzle_id`, `answer`, `is_correct`), beoordeelt server-side en stuurt door naar `/play/wait`.
+- `AnswerNotAllowedException` weigert een antwoord als het spel niet loopt, de onthulling al begonnen is, de puzzel niet de huidige is of de speler al antwoordde. De controller toont die melding als Nederlandse validatiefout.
+- De unieke index op (`player_id`, `puzzle_id`) is in de migratie afgedwongen; een gelijktijdige tweede inzending wordt daarop afgewezen (AC-2, AC-9).
+- Het wachtscherm `resources/js/pages/play/wait.tsx` (SCR-10) toont het gekozen antwoord en een laadindicator, nooit `is_correct` (AC-5, AC-6).
+- Herladen van `/play` na een poging brengt de speler terug naar het wachtscherm (AC-7).
+- Tests: `tests/Feature/PlayPuzzleTest.php`. De payloads voor type B en C volgen met die schermen; de validatie is nu toegespitst op type A.
+
 ## Open punten
 
-Geen. Het antwoord staat direct vast; wijzigen vóór de onthulling is bewust niet toegestaan.
+De validatie van de antwoordpayload voor type B en C volgt met die puzzelschermen (SPEC-002). Voor type A staat het antwoord direct vast; wijzigen vóór de onthulling is bewust niet toegestaan.

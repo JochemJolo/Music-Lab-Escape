@@ -2,13 +2,13 @@
 
 > **Opgesteld:** 2026-12-09 · **Branch:** `main` · **Laatste codecommit:** SPEC-006 (`cbb4906`, lokaal; niet gepusht)
 > **Voor:** een sessie met verse context. Lees dit bestand eerst, daarna `AGENTS.md`.
-> **Status van de repo:** **SPEC-001 en SPEC-006 zijn gebouwd en lokaal gecommit** (SPEC-006 in `cbb4906`, Vite-fix in `05cde74`). Alle checks zijn groen, inclusief `npm run build`. Niets is gepusht. De volgende slice is **SPEC-002**, te beginnen met type A.
+> **Status van de repo:** **SPEC-001 en SPEC-006 zijn gecommit** (`cbb4906`); **SPEC-002 (type A) en het type A-deel van SPEC-003 zijn gebouwd maar nog niet gecommit.** Alle checks zijn groen, inclusief `npm run build`. Niets is gepusht. De volgende slice is **SPEC-004** (onthulling, geforceerd doorgaan, klassestatistiek); daarna SPEC-005 en de rest van SPEC-002 (type B en C).
 
 ## 1. Waar het project staat
 
 - `music-Lab/` is een Laravel 13 + Inertia 3 + React 19 + TypeScript + Tailwind 4-starterkit met Fortify. De auth-pagina's zijn **optioneel**; het spel start zonder login (DEC-013).
 - **Het speldomein is begonnen:** naast `GameSession` en `Player` bestaan nu `PuzzleSet`, `Puzzle`, `PuzzleOption` en `PuzzleFragment`, met migraties, factories, een seed en feature-tests.
-- Een gast-host kan een sessie maken, de code en spelers zien, een speler verwijderen, het spel starten en het type A-geluid afspelen. Spelers kunnen joinen en wachten.
+- Een gast-host kan een sessie maken, de code en spelers zien, een speler verwijderen, het spel starten en het type A-geluid afspelen. Spelers kunnen joinen, wachten, de type A-puzzel zien en precies één antwoord insturen; daarna zien ze het wachtscherm. De onthulling volgt nog.
 - De documentatie in `docs/` is de onderhoudbare bron; `Before the start/` is historisch en wordt niet bewerkt.
 
 ## 2. Wat vaststaat
@@ -41,7 +41,7 @@ GameSession 1──1 Puzzle          (current_puzzle_id)
 PuzzleSet 1──* Puzzle
 Puzzle 1──* PuzzleOption         (A/B: antwoordopties; C: 4 instrumenten)
 Puzzle 1──* PuzzleFragment       (alleen C: 4 audiofragmenten)
-Player 1──* Attempt              (volgt met SPEC-003)
+Player 1──* Attempt              (één per speler per puzzel, SPEC-003)
 Puzzle 1──* Attempt
 ```
 
@@ -49,7 +49,7 @@ Gebouwd:
 
 - `GameSession` (tabel `game_sessions`, omdat `sessions` al de PHP-sessies is): `code`, `status` (`waiting`/`playing`/`finished`), `phase` (`question`/`revealed`), `puzzle_set_id`, `current_puzzle_id`, `host_token_hash`, `started_at`, `finished_at`.
 - `Player`: `game_session_id`, `name`, `name_key` (kleine letters voor unieke namen), `token_hash`, `joined_at`, `removed_at`. Het deelname-token zelf staat alleen in de PHP-sessie van de speler.
-- `PuzzleSet`, `Puzzle` (type A/B/C, vraag, audio- en afbeeldingspad, positie), `PuzzleOption` (label, afbeelding, `is_correct`, positie) en `PuzzleFragment` (audio, `correct_option_id`, positie).
+- `PuzzleSet`, `Puzzle` (type A/B/C, vraag, audio- en afbeeldingspad, positie), `PuzzleOption` (label, afbeelding, `is_correct`, positie), `PuzzleFragment` (audio, `correct_option_id`, positie) en `Attempt` (speler, puzzel, antwoord-JSON, `is_correct`). De unieke index op (`player_id`, `puzzle_id`) dwingt één poging af.
 - `Player` heeft `removed_at` voor zacht verwijderen (DEC-010). `GameSession` heeft een `host_token_hash` en geen `user_id` (DEC-013). Geen `Room`, geen sleutels, geen deuren.
 
 ## 4. Wat de vorige sessies hebben gedaan
@@ -62,21 +62,22 @@ Gebouwd:
 6. Alle specs vastgesteld: SPEC-001 t/m SPEC-006, SPEC-007 **vervallen** (geen login nodig), SPEC-010 **uitgesteld**.
 7. **SPEC-001 gebouwd:** join met sessiecode en unieke gebruikersnaam, deelname-token, wachtkamer, startscherm en een tijdelijke host-ingang. Feature-tests dekken de acceptatiecriteria.
 8. **SPEC-006 gebouwd:** puzzelset/puzzel-datamodel, placeholder-seed (DEC-014), sessie aanmaken zonder account, hostsleutel in een `HttpOnly`-cookie op `/host`, sessiescherm met code en actieve spelers, speler verwijderen, spel starten en host-only audio voor type A.
+9. **SPEC-002 (type A) en het type A-deel van SPEC-003 gebouwd:** `GET /play` toont alleen de huidige puzzel zonder `is_correct` of audio, één klik op een optie stuurt direct een `Attempt` in, het wachtscherm toont het gekozen antwoord, en de database weigert een tweede poging.
 
 ## 5. Wat **niet** is gedaan
 
-- Geen push, PR of merge. SPEC-006 staat lokaal in `cbb4906`, de Vite-fix in `05cde74`; `main` is niet gepusht.
-- Geen puzzel-, antwoord-, onthullings- of eindscherm; dat is SPEC-002 t/m SPEC-005.
-- Geen echte puzzelinhoud: de seed is een tijdelijke placeholder (DEC-014). Er zijn nog geen instrumentafbeeldingen; de type A-opties hebben alleen labels.
-- Geen live update van de spelerslijst. Het sessiescherm heeft een knop **"Vernieuwen"**; de keuze polling/broadcasting staat open in T3.
+- Geen push, PR of merge. SPEC-006 staat lokaal in `cbb4906`, de Vite-fix in `05cde74`; `main` is niet gepusht. **De type A-code van SPEC-002/003 staat nog ongecommit in de werkboom.**
+- Geen onthullings- of eindscherm; dat is SPEC-004 en SPEC-005. Type B en C van SPEC-002 zijn nog niet gebouwd.
+- Geen echte puzzelinhoud: de seed is een tijdelijke placeholder (DEC-014). Er zijn nog geen instrumentafbeeldingen; het type A-scherm toont daarom de labels van de opties.
+- Geen live update van het spelers- of antwoordscherm. Het sessiescherm heeft een knop **"Vernieuwen"**; de keuze polling/broadcasting staat open in T3.
 - T3, T6, T7 en T8 zijn open. T5 en T10 zijn beantwoord.
 
 ## 6. Checks: huidige stand
 
 | Check | Uitkomst |
 | --- | --- |
-| `composer test` (Pint + PHPStan + PHPUnit) | ✅ 71 tests, 68 geslaagd, 3 overgeslagen (Fortify-features uit) |
-| `npm run check` (format + lint) | ✅ 66 bestanden geformatteerd, 59 gecontroleerd |
+| `composer test` (Pint + PHPStan + PHPUnit) | ✅ 85 tests, 82 geslaagd, 3 overgeslagen (Fortify-features uit) |
+| `npm run check` (format + lint) | ✅ 67 bestanden geformatteerd, 60 gecontroleerd |
 | `npm run types:check` | ✅ |
 | `npm run build` | ✅ De Vite-alias is in deze sessie gelijkgetrokken naar `@voidzero-dev/vite-plus-core@8.3.8001`; `package.json` en `package-lock.json` zijn meegewijzigd. |
 
@@ -92,25 +93,26 @@ T3 blokkeert de eerste slice niet als je polling als voorlopige keuze vastlegt; 
 
 ## 8. Volgende slice
 
-`SPEC-001` ✅ → `SPEC-006` ✅ → **`SPEC-002` (alleen type A)** → `SPEC-003` (één poging) → `SPEC-004` (auto-overgang, onthulling, forceerknop) → `SPEC-005` (eindscherm).
+`SPEC-001` ✅ → `SPEC-006` ✅ → `SPEC-002` (type A) ✅ → `SPEC-003` (type A) ✅ → **`SPEC-004` (auto-overgang, onthulling, forceerknop, klassestatistiek)** → `SPEC-005` (eindscherm) → `SPEC-002` (type B en C).
 
-Daarmee is er een werkende verticale slice: leerkracht start een sessie met de seed-set, spelers joinen met een unieke gebruikersnaam, iedereen ziet dezelfde puzzel, elk stuurt één antwoord in, en bij de laatste (of via "Doorgaan") volgt de onthulling. De opzet moet 30+ spelers aankunnen.
+Daarmee is de eerste verticale slice bijna rond: leerkracht start een sessie met de seed-set, spelers joinen met een unieke gebruikersnaam, iedereen ziet dezelfde puzzel, elk stuurt één antwoord in, en bij de laatste (of via "Doorgaan") volgt de onthulling. De opzet moet 30+ spelers aankunnen.
 
 ## 9. Bekende risico's
 
 1. **De Vite-aliasmismatch is opgelost en gecommit** in `05cde74`: `package.json` en `package-lock.json` staan nu op `@voidzero-dev/vite-plus-core@8.3.8001`; `npm run build` is groen.
-2. **SPEC-001 is gecommit in `af25458`, SPEC-006 in `cbb4906`.** Beide staan lokaal op `main`; er is niet gepusht.
-3. **De seed is een placeholder** (DEC-014): één type A-puzzel met een toon en alleen labels. Echte vragen, instrumenten, afbeeldingen en audio moeten nog worden aangeleverd; de wireframes zijn ook nog niet op A/B/C toegesneden.
-4. **FO §2, §6, §8 en §10 zijn niet leidend** en §2 is vervallen. Gebruik ze niet als bron voor gedrag.
-5. **Naam:** "Music Lab Escape Room" beschrijft het spel niet meer. Hernoemen is een aparte keuze, geen eis.
-6. **Gebruikersnaam is bijna een persoonsgegeven.** Voornaam of nicknaam, geen achternaam; de bewaartermijn staat open in T7 (verwijderen is geregeld in DEC-010).
-7. **Schaal:** DEC-011 eist 30+ spelers per sessie. De feature-test maakt 30 spelers aan; test niet met 8. De echte realtime-keuze volgt uit T3.
-8. **Puzzel A is onvergefelijk:** één klik is het antwoord (DEC-009). Dat is bewust, maar vraagt om grote, goed gescheiden raakvlakken.
-9. **Audio van type A is host-only** (DEC-012): nooit als publiek bestand serveren of per ongeluk in de spelersprops zetten. De audio staat in `resources/audio/`, niet in `public/`.
-10. **De host heeft geen account, alleen een hostsleutel** (DEC-013). Wie de cookie kwijt is, kan die sessie niet meer besturen en moet een nieuwe starten; bouw geen impliciete login-afhankelijkheid in de hostroutes.
-11. **Geen live spelerslijst:** het hostscherm ververst alleen op knopdruk. Dat is een bewuste tussenstand tot T3 is besloten, geen definitieve keuze.
-12. **Warehouse-check is niet byte-exact** door `core.autocrlf=true`; de commits kloppen wel.
-13. **De HTML zegt `lang="en"`** terwijl de spelteksten Nederlands zijn ([F-001](bevindingen/F-001-html-lang-engels.md)). Dat is bewust niet stilzwijgend in SPEC-006 opgelost: de oplossing raakt de locale van de optionele authpagina's en vraagt een keuze.
+2. **SPEC-001 is gecommit in `af25458`, SPEC-006 in `cbb4906`.** De type A-code van SPEC-002/003 staat nog ongecommit in de werkboom. Alles staat lokaal op `main`; er is niet gepusht.
+3. **De seed is een placeholder** (DEC-014): één type A-puzzel met een toon en alleen labels. Het type A-scherm valt daarom terug op tekstknoppen in plaats van instrumentafbeeldingen; echte vragen, afbeeldingen en audio moeten nog worden aangeleverd. De wireframes zijn ook nog niet op A/B/C toegesneden.
+4. **Type B en C zijn nog niet gebouwd.** `PuzzleAnswerService` weigert die typen expliciet en het puzzelscherm toont een korte melding; bouw ze niet half.
+5. **FO §2, §6, §8 en §10 zijn niet leidend** en §2 is vervallen. Gebruik ze niet als bron voor gedrag.
+6. **Naam:** "Music Lab Escape Room" beschrijft het spel niet meer. Hernoemen is een aparte keuze, geen eis.
+7. **Gebruikersnaam is bijna een persoonsgegeven.** Voornaam of nicknaam, geen achternaam; de bewaartermijn staat open in T7 (verwijderen is geregeld in DEC-010).
+8. **Schaal:** DEC-011 eist 30+ spelers per sessie. De feature-test maakt 30 spelers aan; test niet met 8. De echte realtime-keuze volgt uit T3.
+9. **Puzzel A is onvergefelijk:** één klik is het antwoord (DEC-009). Dat is bewust, maar vraagt om grote, goed gescheiden raakvlakken.
+10. **Audio van type A is host-only** (DEC-012): nooit als publiek bestand serveren of per ongeluk in de spelersprops zetten. De audio staat in `resources/audio/`, niet in `public/`.
+11. **De host heeft geen account, alleen een hostsleutel** (DEC-013). Wie de cookie kwijt is, kan die sessie niet meer besturen en moet een nieuwe starten; bouw geen impliciete login-afhankelijkheid in de hostroutes.
+12. **Geen live spelerslijst:** het hostscherm ververst alleen op knopdruk. Dat is een bewuste tussenstand tot T3 is besloten, geen definitieve keuze.
+13. **Warehouse-check is niet byte-exact** door `core.autocrlf=true`; de commits kloppen wel.
+14. **De HTML zegt `lang="en"`** terwijl de spelteksten Nederlands zijn ([F-001](bevindingen/F-001-html-lang-engels.md)). Dat is bewust niet stilzwijgend in SPEC-006 opgelost: de oplossing raakt de locale van de optionele authpagina's en vraagt een keuze.
 
 ## 10. Grenzen voor de volgende sessie
 
@@ -124,6 +126,6 @@ Daarmee is er een werkende verticale slice: leerkracht start een sessie met de s
 
 ## 11. Eerste drie acties
 
-1. `git status --short` en `git log --oneline -5`; `main` staat op `cbb4906` en is niet gepusht. Vraag de eigenaar of er gepusht of een PR gemaakt moet worden.
-2. Controleer de handmatige flow op SCR-05/SCR-06: sessie maken, code delen, spelers laten joinen, spel starten, "Speel geluid" en een speler verwijderen.
-3. Begin daarna met **SPEC-002 (type A)**: spelersscherm met de puzzel van de sessiepositie, één klik als antwoord, en de server die het juiste antwoord nog niet naar de client stuurt. De hostaudio staat al; de echte afbeeldingen en inhoud moeten nog worden aangeleverd (DEC-014).
+1. `git status --short` en `git log --oneline -5`; `main` staat op `cbb4906` en is niet gepusht. De type A-code van SPEC-002/003 staat nog in de werkboom. Vraag de eigenaar of die gecommit moet worden en of er gepusht of een PR gemaakt moet worden.
+2. Controleer de handmatige flow: sessie maken, spelers laten joinen, spel starten, "Speel geluid", een speler een antwoord laten klikken en het wachtscherm controleren. Herhaal met 30 spelers als dat lukt.
+3. Begin daarna met **SPEC-004**: automatische overgang naar `revealed` zodra alle actieve spelers een poging hebben, de forceerknop "Doorgaan", de onthulling met het juiste antwoord en de klasstatistiek. Daarna SPEC-005 en de rest van SPEC-002 (type B en C).

@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SessionPhase;
+use App\Enums\SessionStatus;
+use App\Models\Attempt;
+use App\Models\PuzzleOption;
 use App\Services\ParticipationService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -17,9 +21,52 @@ class WaitingRoomController extends Controller
             return redirect()->route('join');
         }
 
+        $session = $player->session;
+
+        // De speler wacht na het insturen van een antwoord (SCR-10). Wie nog
+        // niet heeft geantwoord, hoort op het puzzelscherm te staan.
+        if ($session->status === SessionStatus::Playing) {
+            $puzzle = $session->currentPuzzle;
+            $attempt = $puzzle === null
+                ? null
+                : $player->attempts()->where('puzzle_id', $puzzle->id)->first();
+
+            if ($puzzle !== null && $session->phase === SessionPhase::Question && $attempt === null) {
+                return redirect()->route('play.show');
+            }
+
+            return Inertia::render('play/wait', [
+                'playerName' => $player->name,
+                'sessionCode' => $session->code,
+                'status' => $session->status->value,
+                'chosenAnswer' => $this->chosenAnswer($attempt),
+            ]);
+        }
+
         return Inertia::render('play/wait', [
             'playerName' => $player->name,
-            'sessionCode' => $player->session->code,
+            'sessionCode' => $session->code,
+            'status' => $session->status->value,
+            'chosenAnswer' => null,
         ]);
+    }
+
+    /**
+     * Het label van het gekozen antwoord. Nooit `is_correct`: de speler ziet
+     * de uitslag pas bij de onthulling (SPEC-003 AC-5).
+     */
+    private function chosenAnswer(?Attempt $attempt): ?string
+    {
+        if ($attempt === null) {
+            return null;
+        }
+
+        $optionId = $attempt->answer['option_id'] ?? null;
+
+        if (! is_int($optionId)) {
+            return null;
+        }
+
+        return PuzzleOption::query()->whereKey($optionId)->value('label');
     }
 }

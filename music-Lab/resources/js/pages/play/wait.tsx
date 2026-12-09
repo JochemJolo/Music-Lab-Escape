@@ -1,12 +1,21 @@
 import { Head } from '@inertiajs/react';
+import { LoaderCircle } from 'lucide-react';
+
+type WaitStatus = 'waiting' | 'playing' | 'finished';
+
+type Props = {
+    playerName: string;
+    sessionCode: string;
+    status: WaitStatus;
+    chosenAnswer: string | null;
+};
 
 export default function Wait({
     playerName,
     sessionCode,
-}: {
-    playerName: string;
-    sessionCode: string;
-}) {
+    status,
+    chosenAnswer,
+}: Props) {
     return (
         <>
             <Head title="Wachten" />
@@ -18,10 +27,54 @@ export default function Wait({
 
                     <h1 className="text-4xl font-bold">Hoi {playerName}!</h1>
 
-                    <div className="rounded-xl border bg-card px-6 py-10 shadow-sm">
-                        <p className="text-2xl">
-                            Je doet mee. Wacht tot de leerkracht het spel start.
-                        </p>
+                    <div
+                        className="space-y-5 rounded-xl border bg-card px-6 py-10 shadow-sm"
+                        aria-live="polite"
+                    >
+                        {status === 'waiting' ? (
+                            <p className="text-2xl">
+                                Je doet mee. Wacht tot de leerkracht het spel
+                                start.
+                            </p>
+                        ) : null}
+
+                        {status === 'playing' ? (
+                            <>
+                                {chosenAnswer !== null ? (
+                                    <>
+                                        <p className="text-2xl font-semibold">
+                                            Je antwoord is opgeslagen.
+                                        </p>
+                                        <p className="text-xl">
+                                            Jouw antwoord:{' '}
+                                            <span className="font-semibold">
+                                                {chosenAnswer}
+                                            </span>
+                                        </p>
+                                        <div className="flex flex-col items-center gap-2">
+                                            <LoaderCircle
+                                                className="size-10 animate-spin"
+                                                aria-hidden="true"
+                                            />
+                                            <p className="text-xl">
+                                                Wacht tot de leerkracht verder
+                                                gaat.
+                                            </p>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <p className="text-2xl">
+                                        Wacht tot de leerkracht verder gaat.
+                                    </p>
+                                )}
+                            </>
+                        ) : null}
+
+                        {status === 'finished' ? (
+                            <p className="text-2xl font-semibold">
+                                Het spel is klaar.
+                            </p>
+                        ) : null}
                     </div>
 
                     <p className="text-lg text-muted-foreground">

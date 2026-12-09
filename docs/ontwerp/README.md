@@ -39,6 +39,8 @@ Status: **geschetst** = staat op een wireframe · **beschreven** = alleen tekstu
 
 De drie puzzelschermen (SCR-07/08/09) zijn het hart van het spel en hebben **geen** wireframe. Die moeten als eerste worden geschetst. Type C is vastgelegd (4 fragmenten, 4 instrumenten, alles goed) in [DEC-007](../besluiten/DEC-007-puzzeltype-c.md); de schermen zelf nog niet. Type A heeft op het spelersscherm **geen** afspeelknop: de leerkracht bedient het geluid vanaf SCR-06 ([DEC-012](../besluiten/DEC-012-geluid-door-leerkracht.md)). Het spel start zonder login; SCR-02 is alleen de bestaande starterkit-pagina en geen onderdeel van de flow ([DEC-013](../besluiten/DEC-013-geen-account-nodig.md)).
 
+SCR-07 (type A) is inmiddels gebouwd zonder wireframe; de schets blijft gewenst, net als die voor B en C.
+
 ## SCR-17 Goedeantwoordscherm
 
 Dit scherm past bij de klassikale, synchrone flow uit [DEC-002](../besluiten/DEC-002-hybride-spelvorm.md): "het aantal spelers dat het goed had" is pas betekenisvol als alle spelers dezelfde vraag krijgen. De inhoud volgt uit [DEC-003](../besluiten/DEC-003-spelverloop.md). Niet-beantwoorde spelers tellen als niet goed (DEC-006).
