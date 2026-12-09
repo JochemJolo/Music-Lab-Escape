@@ -23,6 +23,8 @@ class GameSessionFactory extends Factory
             'code' => GameSession::generateCode(),
             'status' => SessionStatus::Waiting,
             'phase' => SessionPhase::Question,
+            'puzzle_set_id' => null,
+            'current_puzzle_id' => null,
             'host_token_hash' => null,
             'started_at' => null,
             'finished_at' => null,

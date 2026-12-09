@@ -58,6 +58,17 @@ De leerkracht maakt **zonder in te loggen** een sessie met de meegeleverde puzze
 - [TO §5 Domeinmodel](../technisch-ontwerp.md#5-domeinmodel-concept)
 - [DEC-013](../besluiten/DEC-013-geen-account-nodig.md)
 
+## Implementatie (2026-12-09)
+
+- Routes: `GET /host/sessions/create`, `POST /host/sessions` (rate-limited), `GET /host/sessions/{session}`, `POST /host/sessions/{session}/start`, `GET /host/sessions/{session}/audio` en `DELETE /host/sessions/{session}/players/{player}`.
+- De hostroutes staan niet achter de auth-middleware. Elke sessieroute controleert de hostsleutel via `EnsureHostSession`; zonder de juiste sleutel volgt 403.
+- De hostsleutel staat alleen in de `HttpOnly`-cookie `host_token` op pad `/host`, `SameSite=Lax` en in productie `Secure`. De database bewaart alleen de hash. De sleutel komt niet in props of URL's.
+- Domein: `PuzzleSet`, `Puzzle`, `PuzzleOption` en `PuzzleFragment`; `GameSession` kreeg `puzzle_set_id` en `current_puzzle_id`. Starten is één atomaire update, zodat een dubbelklik de sessie niet twee keer start.
+- Seed: [DEC-014](../besluiten/DEC-014-placeholder-seed.md) legt de tijdelijke testset vast (één type A-puzzel met een gegenereerd geluid). Het geluid staat in `resources/audio/` en is alleen via de hostroute bereikbaar (DEC-012).
+- Spelers verwijderen is zacht (`removed_at`); een verwijderde speler telt niet mee en zijn deelname-token werkt niet meer.
+- Tests: `tests/Feature/HostSessionTest.php`.
+- Live bijwerken van de spelerslijst is nog niet gebouwd; het sessiescherm heeft een knop **"Vernieuwen"**. De keuze polling/broadcasting staat open in [T3](../map/T3-realtime-sessiestate.md) en is hier niet stilzwijgend ingevuld.
+
 ## Open punten
 
 - Theming en bewaartermijn: [T6](../map/T6-theming-multi-school.md), [T7](../map/T7-privacy-toegankelijkheid.md).

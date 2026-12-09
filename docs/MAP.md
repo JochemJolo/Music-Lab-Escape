@@ -7,7 +7,7 @@
 
 Een werkende klassikale muziekquiz voor groep 6–8: een leerkracht start een sessie, spelers joinen met een code en een gebruikersnaam, alle spelers krijgen tegelijk dezelfde puzzel (type A, B of C). Zodra iedereen heeft geantwoord, gaat het automatisch verder en volgt de onthulling. Na de laatste puzzel verschijnt "EINDE". Zonder verhaal, ruimtes, sleutels of deuren.
 
-De verdeling tussen projectplan en FO staat in [DEC-002](besluiten/DEC-002-hybride-spelvorm.md); het spelverloop in [DEC-003](besluiten/DEC-003-spelverloop.md); het schrappen van het verhaal in [DEC-004](besluiten/DEC-004-verhaal-schrappen.md); individuele spelers in [DEC-005](besluiten/DEC-005-individuele-spelers.md); de noodrem in [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md); puzzeltype C in [DEC-007](besluiten/DEC-007-puzzeltype-c.md); de doorgang na de onthulling in [DEC-008](besluiten/DEC-008-volgende-puzzel.md); puzzel A direct in [DEC-009](besluiten/DEC-009-puzzel-a-direct.md); deelname in [DEC-010](besluiten/DEC-010-deelname-regels.md); seed-set en schaal in [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md); geluid door de leerkracht in [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md); hosten zonder account in [DEC-013](besluiten/DEC-013-geen-account-nodig.md).
+De verdeling tussen projectplan en FO staat in [DEC-002](besluiten/DEC-002-hybride-spelvorm.md); het spelverloop in [DEC-003](besluiten/DEC-003-spelverloop.md); het schrappen van het verhaal in [DEC-004](besluiten/DEC-004-verhaal-schrappen.md); individuele spelers in [DEC-005](besluiten/DEC-005-individuele-spelers.md); de noodrem in [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md); puzzeltype C in [DEC-007](besluiten/DEC-007-puzzeltype-c.md); de doorgang na de onthulling in [DEC-008](besluiten/DEC-008-volgende-puzzel.md); puzzel A direct in [DEC-009](besluiten/DEC-009-puzzel-a-direct.md); deelname in [DEC-010](besluiten/DEC-010-deelname-regels.md); seed-set en schaal in [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md); geluid door de leerkracht in [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md); hosten zonder account in [DEC-013](besluiten/DEC-013-geen-account-nodig.md); de tijdelijke placeholder-seed in [DEC-014](besluiten/DEC-014-placeholder-seed.md).
 
 ## Frontier (nu)
 
@@ -47,7 +47,7 @@ Deze dingen zijn al besloten of vastgesteld en hoeven niet opnieuw:
 - Verloop: automatisch naar de onthulling zodra alle spelers hebben geantwoord; daarna start de leerkracht met "Volgende" de volgende puzzel; één poging; eindscherm "EINDE" (DEC-003/008).
 - Puzzel A: één klik is het antwoord, geen "Klaar"; B en C hebben een bevestiging (DEC-009). Alleen de leerkracht speelt het geluid van A af (DEC-012).
 - Deelname: geen late join; de leerkracht kan een speler verwijderen (DEC-010).
-- Eerste versie: vaste seed-set, geen puzzelbeheer of uploads; minstens 30 spelers per sessie (DEC-011).
+- Eerste versie: vaste seed-set, geen puzzelbeheer of uploads; minstens 30 spelers per sessie (DEC-011). De tijdelijke testinhoud staat in DEC-014.
 - Noodrem: de leerkracht kan geforceerd doorgaan; niet-beantwoord telt als niet goed (DEC-006).
 - Geen verhaal, ruimtes, sleutels of deuren (DEC-004).
 - Geen open tekstvragen en geen "eigen antwoord"-scherm (DEC-002).

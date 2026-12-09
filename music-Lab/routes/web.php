@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\HostPlayerController;
+use App\Http\Controllers\HostPuzzleAudioController;
+use App\Http\Controllers\HostSessionController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\WaitingRoomController;
+use App\Http\Middleware\EnsureHostSession;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -15,8 +19,24 @@ Route::post('join', [JoinController::class, 'store'])
 
 Route::get('play/wait', [WaitingRoomController::class, 'show'])->name('play.wait');
 
-// Tijdelijke ingang tot SPEC-006; het echte sessiescherm volgt in die slice.
-Route::inertia('host/sessions/create', 'host/create')->name('host.sessions.create');
+// Hosten kan zonder account (DEC-013). De hostroutes zijn daarom niet achter
+// de auth-middleware; elke sessieroute controleert de hostsleutel-cookie.
+Route::get('host/sessions/create', [HostSessionController::class, 'create'])
+    ->name('host.sessions.create');
+Route::post('host/sessions', [HostSessionController::class, 'store'])
+    ->middleware('throttle:host-sessions')
+    ->name('host.sessions.store');
+
+Route::middleware(EnsureHostSession::class)->group(function () {
+    Route::get('host/sessions/{session}', [HostSessionController::class, 'show'])
+        ->name('host.sessions.show');
+    Route::post('host/sessions/{session}/start', [HostSessionController::class, 'start'])
+        ->name('host.sessions.start');
+    Route::get('host/sessions/{session}/audio', [HostPuzzleAudioController::class, 'show'])
+        ->name('host.sessions.audio');
+    Route::delete('host/sessions/{session}/players/{player}', [HostPlayerController::class, 'destroy'])
+        ->name('host.sessions.players.destroy');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');

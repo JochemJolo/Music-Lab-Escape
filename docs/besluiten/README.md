@@ -40,6 +40,7 @@ Een besluit met status `open` of `voorgesteld` is **geen** eis. Bouw er niet op 
 | [DEC-011](DEC-011-seed-set-en-schaal.md) | Eerste versie: vaste seed-set en minimaal 30 spelers | besloten | 2026-12-08 |
 | [DEC-012](DEC-012-geluid-door-leerkracht.md) | Geluid bij puzzel A speelt alleen de leerkracht af | besloten | 2026-12-08 |
 | [DEC-013](DEC-013-geen-account-nodig.md) | Een sessie starten kan zonder account | besloten | 2026-12-08 |
+| [DEC-014](DEC-014-placeholder-seed.md) | Tijdelijke placeholder-seed voor de eerste versie | besloten | 2026-12-09 |
 
 ## Nog geen besluit
 

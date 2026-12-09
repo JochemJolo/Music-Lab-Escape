@@ -1,8 +1,8 @@
 # Technisch ontwerp — Music Lab Escape Room
 
-> **Status:** in opbouw · **Versie:** 0.5 · **Bijgewerkt:** 2026-12-08
+> **Status:** in opbouw · **Versie:** 0.6 · **Bijgewerkt:** 2026-12-09
 > **Leidend voor:** architectuur, domeinmodel, routes, beveiliging, teststrategie
-> **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-008](besluiten/DEC-008-volgende-puzzel.md), [DEC-009](besluiten/DEC-009-puzzel-a-direct.md), [DEC-010](besluiten/DEC-010-deelname-regels.md), [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md), [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md), [DEC-013](besluiten/DEC-013-geen-account-nodig.md) — klassikaal, individuele spelers, host zonder account, geen `Room`
+> **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-008](besluiten/DEC-008-volgende-puzzel.md), [DEC-009](besluiten/DEC-009-puzzel-a-direct.md), [DEC-010](besluiten/DEC-010-deelname-regels.md), [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md), [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md), [DEC-013](besluiten/DEC-013-geen-account-nodig.md), [DEC-014](besluiten/DEC-014-placeholder-seed.md) — klassikaal, individuele spelers, host zonder account, geen `Room`
 > **Bron:** `Before the start/Mijn Technisch ontwerp.png`, `Before the start/Technisch ontwerp van AI.png`, starter kit in `music-Lab/`
 >
 > Dit document groeit mee met de code. Elk onderdeel dat nog niet is besloten, staat expliciet als **open** gemarkeerd en verwijst naar een ticket in [MAP.md](MAP.md). Vul een open punt niet stilzwijgend in tijdens het bouwen: eerst een besluit in [besluiten/](besluiten/README.md), dan code.
@@ -83,6 +83,8 @@ Regels:
 
 De definitieve paden, route-namen en Inertia-props worden per slice vastgelegd in de spec. Deze tabel is een richting, geen contract.
 
+**Geïmplementeerd in SPEC-006:** `GET /host/sessions/create`, `POST /host/sessions`, `GET /host/sessions/{session}`, `POST /host/sessions/{session}/start`, `GET /host/sessions/{session}/audio` en `DELETE /host/sessions/{session}/players/{player}`. De route om een sessie aan te maken is openbaar maar rate-limited; de overige sessieroutes controleren de hostsleutel-cookie.
+
 De hostroutes staan **niet** achter de auth-middleware (DEC-013). Elke route met `{session}` controleert de hostsleutel uit de cookie; de route om een sessie aan te maken is openbaar maar rate-limited. De spelersroutes gebruiken het deelname-token, niet de hostsleutel.
 
 ## 5. Domeinmodel (concept)
@@ -103,15 +105,17 @@ Puzzle 1──* Attempt
 | --- | --- | --- |
 | `Session` | code, status, started_at, finished_at, host_token_hash, puzzle_set_id, current_puzzle_id, phase | Status: `waiting`, `playing`, `finished`. Fase: `question`, `revealed`. Geen `user_id`: de host is een gast met een hostsleutel (DEC-013) |
 | `Player` | naam, name_key, session_id, token_hash, joined_at, removed_at | Alleen een gebruikersnaam; **uniek binnen de sessie** (DEC-005). `name_key` maakt de vergelijking hoofdletterongevoelig; het token wordt gehasht opgeslagen. Verwijderen is zacht: `removed_at` (DEC-010) |
-| `Puzzle` | type (`A`/`B`/`C`), vraag, audio, afbeelding, puzzle_set_id, volgorde | Type bepaalt de UI |
+| `Puzzle` | type (`A`/`B`/`C`), vraag, audio, afbeelding, puzzle_set_id, volgorde | Type bepaalt de UI. `audio_path` en `image_path` zijn relatief aan `resources/audio` en `resources/img`; de client levert nooit een pad aan |
 | `PuzzleOption` | puzzle_id, label, afbeelding, is_correct, volgorde | A en B: antwoordopties met één juiste. C: de vier instrumenten, één juiste per fragment |
-| `PuzzleFragment` | puzzle_id, audio_path, correct_option_id, positie | **Alleen type C** (DEC-007) |
+| `PuzzleFragment` | puzzle_id, audio_path, correct_option_id, positie | **Alleen type C** (DEC-007). `correct_option_id` wijst naar het instrument van dat fragment |
 | `Attempt` | player_id, puzzle_id, answer (JSON), is_correct, created_at | **Eén per speler per puzzel**; unieke index op (`player_id`, `puzzle_id`) |
-| `PuzzleSet` | naam, omschrijving | Gekozen op het puzzelsetkeuzescherm |
+| `PuzzleSet` | naam, omschrijving | Gekozen op het puzzelsetkeuzescherm; in v1 gevuld door de seed (DEC-011, DEC-014) |
 
 **Type C (DEC-007):** precies 4 fragmenten en 4 instrumenten; elk fragment hoort bij precies één instrument. De puzzel is pas goed als **alle vier** de koppelingen kloppen; er is geen deelscore. Het antwoord wordt opgeslagen als vier `fragment_id` → `option_id`-paren.
 
 In de code heet het sessiemodel `GameSession` met tabel `game_sessions`, omdat Laravel de tabelnaam `sessions` al gebruikt voor de PHP-sessies. Het domeinbegrip blijft **sessie**.
+
+Gebouwd in SPEC-001/006: `GameSession`, `Player`, `PuzzleSet`, `Puzzle`, `PuzzleOption` en `PuzzleFragment`. `Attempt` volgt met SPEC-003. De eerste puzzel van de set wordt bij de start aangewezen; de sessie houdt met `current_puzzle_id` en `phase` één gedeelde positie bij.
 
 Regels die in de domeinlaag horen:
 
@@ -144,7 +148,8 @@ De spelstate zelf is in beide gevallen leidend in de database. Realtime is allee
 
 ## 7. Opslag en media
 
-- **Eerste versie:** geen uploads. Puzzels en media worden met de applicatie meegeleverd en gezaaid (DEC-011).
+- **Eerste versie:** geen uploads. Puzzels en media worden met de applicatie meegeleverd en gezaaid (DEC-011). De tijdelijke inhoud staat in [DEC-014](besluiten/DEC-014-placeholder-seed.md).
+- Type A-audio staat in `resources/audio/` (niet in `public/`) en wordt alleen via de hostroute gestreamd (DEC-012). De seed bewaart een pad relatief aan die map; `PuzzleAudioService` controleert met `realpath` dat het bestand binnen de map blijft.
 - Type C heeft per puzzel vier audiofragmenten (`PuzzleFragment`); die horen bij de seed.
 - Bestandsnamen en paden zijn vast en door de ontwikkelaar bepaald; de client levert nooit een pad of bestandsnaam aan.
 - Uploads, formaatvalidatie en opslagbeleid komen pas met SPEC-010 (uitgesteld).
@@ -155,8 +160,9 @@ De spelstate zelf is in beide gevallen leidend in de database. Realtime is allee
 - Een gebruikersnaam is uniek binnen een sessie; een dubbele naam wordt geweigerd met een duidelijke melding.
 - De leerkracht kan een speler verwijderen, ook tijdens het spel; die telt daarna niet meer mee (DEC-010).
 - Sessiecodes zijn kort genoeg om over te typen en lang genoeg om niet te raden; rate limiting op `/join`.
-- Sessies aanmaken is rate-limited; een gast-host hoeft niet in te loggen (DEC-013).
+- Sessies aanmaken is rate-limited (10 per minuut per IP, met een Nederlandse melding); een gast-host hoeft niet in te loggen (DEC-013).
 - De hostsleutel is een geheim in een `HttpOnly`-cookie met pad `/host`; controleer hem bij elke hostactie en geef zonder sleutel 403. Een andere browser kan de sessie niet besturen, ook niet met de sessiecode.
+- Concrete cookie: naam `host_token`, pad `/host`, `HttpOnly`, `SameSite=Lax`, levensduur zeven dagen en in productie `Secure`. De database bewaart alleen `hash('sha256', $token)`.
 - CSRF via de standaard Laravel-middleware; geen custom token in JavaScript.
 - Geen uploads in v1 (DEC-011); mediabestanden komen met de seed mee.
 - Autorisatie via policies of expliciete checks, niet via verstopte knoppen in de UI.

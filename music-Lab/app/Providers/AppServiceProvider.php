@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +27,23 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Sessies aanmaken is rate-limited (SPEC-006 AC-15). De melding is
+     * Nederlands, zodat de leerkracht weet wat er aan de hand is.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('host-sessions', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by($request->ip())
+            ->response(fn (Request $request, array $headers) => redirect()
+                ->route('host.sessions.create')
+                ->withErrors([
+                    'puzzle_set_id' => 'Je hebt te veel sessies achter elkaar gestart. Probeer het over een minuut opnieuw.',
+                ])
+                ->withHeaders($headers)));
     }
 
     /**

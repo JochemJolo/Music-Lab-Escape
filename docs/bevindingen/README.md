@@ -27,4 +27,4 @@ Een afgewezen bevinding blijft staan met de reden. Verwijder nooit een spoor.
 
 | ID | Titel | Ernst | Status |
 | --- | --- | --- | --- |
-| — | Nog geen bevindingen vastgelegd | — | — |
+| [F-001](F-001-html-lang-engels.md) | De pagina zegt dat hij Engels is, terwijl de spelteksten Nederlands zijn | Laag | open |

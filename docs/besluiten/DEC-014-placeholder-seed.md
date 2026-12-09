@@ -1,0 +1,36 @@
+# DEC-014 — Tijdelijke placeholder-seed voor de eerste versie
+
+- **Status:** besloten
+- **Datum:** 2026-12-09
+- **Besloten door:** eigenaar/opdrachtgever
+- **Bron:** gesprek 2026-12-09
+- **Gerelateerd:** [DEC-011](DEC-011-seed-set-en-schaal.md), SPEC-002, SPEC-006, SPEC-010
+- **Vervangen door:** —
+
+## Context
+
+DEC-011 legt vast dat de eerste versie met een **vaste, meegeleverde puzzelset** werkt. Op het moment van SPEC-006 staan er nog geen echte vragen, instrumenten of audio in de repository. Zonder enige seed kan een leerkracht wel een sessie aanmaken, maar niet starten (AC-11) en is het hostgeluid van type A (AC-12) niet testbaar.
+
+## Opties
+
+| Optie | Voordeel | Nadeel |
+| --- | --- | --- |
+| A. Kleine placeholder-seed | Sessie starten, spelers verwijderen en hostaudio zijn nu end-to-end testbaar | De inhoud is nog geen lesmateriaal en moet later vervangen worden |
+| B. Lege seed-set | Geen tijdelijke inhoud in de repo | Starten blijft geblokkeerd; AC-7, AC-12 en AC-14 blijven open |
+| C. Wachten op aangeleverde content | Geen placeholder die per ongeluk definitief lijkt | SPEC-006 kan niet afgerond worden |
+
+## Besluit
+
+**Decision:** De eerste versie krijgt een **kleine, duidelijk gemarkeerde placeholder-seed**: één puzzelset met één type A-puzzel, drie antwoordopties en een gegenereerd testgeluid. De seed staat in `PuzzleSeeder`; het geluid staat in `resources/audio/placeholder-tone.wav`. Deze inhoud is **tijdelijk** en vervangt de echte puzzels en mediabestanden niet. Er komt in v1 nog steeds geen puzzelbeheer of upload (DEC-011, SPEC-010).
+
+## Gevolgen
+
+- SPEC-006 kan aantonen dat een gast-host de seed-set krijgt, de sessie start en het type A-geluid via de hostroute afspeelt.
+- De placeholder is geen inhoudelijk ontwerp: bij SPEC-002 moeten de echte instrumenten, afbeeldingen en fragmenten worden aangeleverd.
+- De placeholder staat niet in `public/`; type A-audio blijft host-only (DEC-012).
+- Zodra de echte seed-set bestaat, vervalt deze tijdelijke inhoud zonder dat daar een nieuw besluit voor nodig is.
+
+## Bewijs
+
+- `music-Lab/database/seeders/PuzzleSeeder.php`
+- `music-Lab/tests/Feature/HostSessionTest.php` (seed- en audiotests)
