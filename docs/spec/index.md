@@ -19,7 +19,7 @@ Bouw een slice pas als de spec `vastgesteld` is, of als de eigenaar expliciet ee
 | [SPEC-003](SPEC-003-antwoord-inzenden.md) | Antwoord insturen (één poging) en wachten | speler | vastgesteld | SCR-10 | DEC-003 |
 | [SPEC-004](SPEC-004-onthulling.md) | Automatische onthulling, geforceerd doorgaan en klassestatistiek | speler + leerkracht | vastgesteld | SCR-11, SCR-12, SCR-17 | DEC-003, DEC-006, DEC-008 |
 | [SPEC-005](SPEC-005-eindscherm.md) | Eindscherm met "EINDE" | speler + leerkracht | vastgesteld | SCR-14 | DEC-003, DEC-008 |
-| [SPEC-006](SPEC-006-sessie-starten.md) | Sessie starten als host | leerkracht (zonder account) | in review | SCR-05, SCR-06 | projectplan, DEC-010, DEC-011, DEC-012, DEC-013 |
+| [SPEC-006](SPEC-006-sessie-starten.md) | Sessie starten als host | leerkracht (zonder account) | vastgesteld | SCR-05, SCR-06 | projectplan, DEC-010, DEC-011, DEC-012, DEC-013 |
 | SPEC-007 | ~~Inloggen~~ | — | **vervallen** | SCR-02 | DEC-013 |
 | SPEC-008 | ~~Voortgang volgen~~ | — | **vervallen** | — | DEC-003 |
 | SPEC-009 | ~~Resultaten bekijken~~ | — | **vervallen** | — | DEC-003 |

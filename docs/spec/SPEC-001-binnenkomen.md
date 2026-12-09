@@ -47,6 +47,13 @@ Een kind komt met alleen een sessiecode en een zelfgekozen gebruikersnaam in de 
 - [TO §3 Rollen en autorisatie](../technisch-ontwerp.md#3-rollen-en-autorisatie)
 - [TO §5 Domeinmodel](../technisch-ontwerp.md#5-domeinmodel-concept)
 
+## Implementatie (2026-12-09)
+
+- Routes: `GET /join`, `POST /join` (rate-limited) en `GET /play/wait`.
+- Domein: `GameSession` en `Player`; het deelname-token staat in de PHP-sessie, de database bewaart alleen de hash. Unieke namen zijn hoofdletterongevoelig via `name_key`.
+- Tests: `tests/Feature/JoinSessionTest.php`.
+- AC-10: de gebruikersnaam staat in het spelersrecord. Het hostscherm dat hem toont hoort bij SPEC-006.
+
 ## Open punten
 
 - Bewaartermijn van de gebruikersnaam: [T7](../map/T7-privacy-toegankelijkheid.md).

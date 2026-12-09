@@ -102,7 +102,7 @@ Puzzle 1──* Attempt
 | Entiteit | Kernvelden | Opmerking |
 | --- | --- | --- |
 | `Session` | code, status, started_at, finished_at, host_token_hash, puzzle_set_id, current_puzzle_id, phase | Status: `waiting`, `playing`, `finished`. Fase: `question`, `revealed`. Geen `user_id`: de host is een gast met een hostsleutel (DEC-013) |
-| `Player` | naam, session_id, token, joined_at, removed_at | Alleen een gebruikersnaam; **uniek binnen de sessie** (DEC-005). Verwijderen is zacht: `removed_at` (DEC-010) |
+| `Player` | naam, name_key, session_id, token_hash, joined_at, removed_at | Alleen een gebruikersnaam; **uniek binnen de sessie** (DEC-005). `name_key` maakt de vergelijking hoofdletterongevoelig; het token wordt gehasht opgeslagen. Verwijderen is zacht: `removed_at` (DEC-010) |
 | `Puzzle` | type (`A`/`B`/`C`), vraag, audio, afbeelding, puzzle_set_id, volgorde | Type bepaalt de UI |
 | `PuzzleOption` | puzzle_id, label, afbeelding, is_correct, volgorde | A en B: antwoordopties met één juiste. C: de vier instrumenten, één juiste per fragment |
 | `PuzzleFragment` | puzzle_id, audio_path, correct_option_id, positie | **Alleen type C** (DEC-007) |
@@ -110,6 +110,8 @@ Puzzle 1──* Attempt
 | `PuzzleSet` | naam, omschrijving | Gekozen op het puzzelsetkeuzescherm |
 
 **Type C (DEC-007):** precies 4 fragmenten en 4 instrumenten; elk fragment hoort bij precies één instrument. De puzzel is pas goed als **alle vier** de koppelingen kloppen; er is geen deelscore. Het antwoord wordt opgeslagen als vier `fragment_id` → `option_id`-paren.
+
+In de code heet het sessiemodel `GameSession` met tabel `game_sessions`, omdat Laravel de tabelnaam `sessions` al gebruikt voor de PHP-sessies. Het domeinbegrip blijft **sessie**.
 
 Regels die in de domeinlaag horen:
 
