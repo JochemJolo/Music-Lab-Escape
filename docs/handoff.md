@@ -1,8 +1,8 @@
 # Handoff — Music Lab Escape Room
 
-> **Opgesteld:** 2026-12-09 · **Branch:** `main` · **HEAD:** `af25458`
+> **Opgesteld:** 2026-12-09 · **Branch:** `main` · **Laatste codecommit:** SPEC-006 (`cbb4906`, lokaal; niet gepusht)
 > **Voor:** een sessie met verse context. Lees dit bestand eerst, daarna `AGENTS.md`.
-> **Status van de repo:** **SPEC-001 en SPEC-006 zijn gebouwd**, maar nog niet gecommit. Alle checks zijn groen, inclusief `npm run build`. De volgende slice is **SPEC-002**, te beginnen met type A.
+> **Status van de repo:** **SPEC-001 en SPEC-006 zijn gebouwd en lokaal gecommit** (SPEC-006 in `cbb4906`, Vite-fix in `05cde74`). Alle checks zijn groen, inclusief `npm run build`. Niets is gepusht. De volgende slice is **SPEC-002**, te beginnen met type A.
 
 ## 1. Waar het project staat
 
@@ -65,7 +65,7 @@ Gebouwd:
 
 ## 5. Wat **niet** is gedaan
 
-- Geen commit, push, PR of merge. Alle wijzigingen staan nog in de werkboom.
+- Geen push, PR of merge. SPEC-006 staat lokaal in `cbb4906`, de Vite-fix in `05cde74`; `main` is niet gepusht.
 - Geen puzzel-, antwoord-, onthullings- of eindscherm; dat is SPEC-002 t/m SPEC-005.
 - Geen echte puzzelinhoud: de seed is een tijdelijke placeholder (DEC-014). Er zijn nog geen instrumentafbeeldingen; de type A-opties hebben alleen labels.
 - Geen live update van de spelerslijst. Het sessiescherm heeft een knop **"Vernieuwen"**; de keuze polling/broadcasting staat open in T3.
@@ -98,8 +98,8 @@ Daarmee is er een werkende verticale slice: leerkracht start een sessie met de s
 
 ## 9. Bekende risico's
 
-1. **De Vite-aliasmismatch is opgelost:** `package.json` en `package-lock.json` zijn bijgewerkt (`vite` en de override staan nu op `@voidzero-dev/vite-plus-core@8.3.8001`). `npm run build` is groen. Deze wijziging hoort bij de werkboom en moet bewust mee in de commit.
-2. **De docs en SPEC-001 zijn gecommit in `af25458`;** de SPEC-006-code, de Vite-fix en de bijbehorende doc-updates staan nog open. Vraag de eigenaar of die gecommit moeten worden.
+1. **De Vite-aliasmismatch is opgelost en gecommit** in `05cde74`: `package.json` en `package-lock.json` staan nu op `@voidzero-dev/vite-plus-core@8.3.8001`; `npm run build` is groen.
+2. **SPEC-001 is gecommit in `af25458`, SPEC-006 in `cbb4906`.** Beide staan lokaal op `main`; er is niet gepusht.
 3. **De seed is een placeholder** (DEC-014): één type A-puzzel met een toon en alleen labels. Echte vragen, instrumenten, afbeeldingen en audio moeten nog worden aangeleverd; de wireframes zijn ook nog niet op A/B/C toegesneden.
 4. **FO §2, §6, §8 en §10 zijn niet leidend** en §2 is vervallen. Gebruik ze niet als bron voor gedrag.
 5. **Naam:** "Music Lab Escape Room" beschrijft het spel niet meer. Hernoemen is een aparte keuze, geen eis.
@@ -124,6 +124,6 @@ Daarmee is er een werkende verticale slice: leerkracht start een sessie met de s
 
 ## 11. Eerste drie acties
 
-1. `git status --short` en `git log --oneline -5`; de SPEC-006-code en de Vite-fix staan nog open. Vraag de eigenaar of die eerst gecommit moeten worden.
+1. `git status --short` en `git log --oneline -5`; `main` staat op `cbb4906` en is niet gepusht. Vraag de eigenaar of er gepusht of een PR gemaakt moet worden.
 2. Controleer de handmatige flow op SCR-05/SCR-06: sessie maken, code delen, spelers laten joinen, spel starten, "Speel geluid" en een speler verwijderen.
 3. Begin daarna met **SPEC-002 (type A)**: spelersscherm met de puzzel van de sessiepositie, één klik als antwoord, en de server die het juiste antwoord nog niet naar de client stuurt. De hostaudio staat al; de echte afbeeldingen en inhoud moeten nog worden aangeleverd (DEC-014).
