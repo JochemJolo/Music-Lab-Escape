@@ -1,8 +1,8 @@
 # Handoff — Music Lab Escape Room
 
-> **Opgesteld:** 2026-12-09 · **Branch:** `main` · **Laatste codecommit:** SPEC-004 (`cecbe77`, lokaal; niet gepusht)
+> **Opgesteld:** 2026-12-09 · **Branch:** `main` · **Laatste codecommit:** SPEC-004 (`790fc07`, lokaal; niet gepusht)
 > **Voor:** een sessie met verse context. Lees dit bestand eerst, daarna `AGENTS.md`.
-> **Status van de repo:** **SPEC-001, SPEC-006, SPEC-002/003 (type A) en SPEC-004 zijn gecommit** (`cbb4906`, `f0f9ea6` en `cecbe77`). Alle checks zijn groen, inclusief `npm run build`. Niets is gepusht. De volgende slice is **SPEC-005** (eindscherm); daarna de rest van SPEC-002 (type B en C).
+> **Status van de repo:** **SPEC-001, SPEC-006, SPEC-002/003 (type A) en SPEC-004 zijn gecommit** (`cbb4906`, `f0f9ea6` en `790fc07`). Alle checks zijn groen, inclusief `npm run build`. Niets is gepusht. De volgende slice is **SPEC-005** (eindscherm); daarna de rest van SPEC-002 (type B en C).
 
 ## 1. Waar het project staat
 
@@ -67,7 +67,7 @@ Gebouwd:
 
 ## 5. Wat **niet** is gedaan
 
-- Geen push, PR of merge. SPEC-006 staat lokaal in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6`, SPEC-004 in `cecbe77`, de Vite-fix in `05cde74`; `main` is niet gepusht.
+- Geen push, PR of merge. SPEC-006 staat lokaal in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6`, SPEC-004 in `790fc07`, de Vite-fix in `05cde74`; `main` is niet gepusht.
 - Geen eindscherm; dat is SPEC-005. Type B en C van SPEC-002 zijn nog niet gebouwd.
 - Geen echte puzzelinhoud: de seed is een tijdelijke placeholder (DEC-014). Er zijn nog geen instrumentafbeeldingen; het type A-scherm toont daarom de labels van de opties.
 - Geen live update van het spelers- of antwoordscherm. Het sessiescherm heeft een knop **"Vernieuwen"**; de keuze polling/broadcasting staat open in T3.
@@ -101,7 +101,7 @@ Daarmee is de eerste verticale slice bijna rond: leerkracht start een sessie met
 ## 9. Bekende risico's
 
 1. **De Vite-aliasmismatch is opgelost en gecommit** in `05cde74`: `package.json` en `package-lock.json` staan nu op `@voidzero-dev/vite-plus-core@8.3.8001`; `npm run build` is groen.
-2. **SPEC-001 is gecommit in `af25458`, SPEC-006 in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6` en SPEC-004 in `cecbe77`.** Alles staat lokaal op `main`; er is niet gepusht. Werkboom is schoon.
+2. **SPEC-001 is gecommit in `af25458`, SPEC-006 in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6` en SPEC-004 in `790fc07`.** Alles staat lokaal op `main`; er is niet gepusht. Werkboom is schoon.
 3. **De seed is een placeholder** (DEC-014): één type A-puzzel met een toon en alleen labels. Het type A-scherm valt daarom terug op tekstknoppen in plaats van instrumentafbeeldingen; echte vragen, afbeeldingen en audio moeten nog worden aangeleverd. De wireframes zijn ook nog niet op A/B/C toegesneden.
 4. **Type B en C zijn nog niet gebouwd.** `PuzzleAnswerService` weigert die typen expliciet en het puzzelscherm toont een korte melding; bouw ze niet half.
 5. **FO §2, §6, §8 en §10 zijn niet leidend** en §2 is vervallen. Gebruik ze niet als bron voor gedrag.
