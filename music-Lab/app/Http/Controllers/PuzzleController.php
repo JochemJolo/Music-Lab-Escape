@@ -29,7 +29,7 @@ class PuzzleController extends Controller
         $session = $player->session;
 
         if ($session->status === SessionStatus::Finished) {
-            return redirect()->route('play.wait');
+            return redirect()->route('play.result');
         }
 
         if ($session->status !== SessionStatus::Playing) {

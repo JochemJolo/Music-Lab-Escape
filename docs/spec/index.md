@@ -27,7 +27,7 @@ Bouw een slice pas als de spec `vastgesteld` is, of als de eigenaar expliciet ee
 
 ## Volgorde
 
-De eerste verticale slice is **SPEC-001 → SPEC-002 (alleen type A) → SPEC-003 → SPEC-004 → SPEC-006**. Daarmee kan een leerkracht een sessie starten, krijgen alle spelers dezelfde puzzel, stuurt elke speler één antwoord in, gaat de sessie automatisch verder zodra iedereen heeft geantwoord of de leerkracht forceert, en ziet de klas het resultaat. Daarna komen type B en C en het eindscherm.
+De eerste verticale slice is **SPEC-001 → SPEC-002 (alleen type A) → SPEC-003 → SPEC-004 → SPEC-005 → SPEC-006**. Daarmee kan een leerkracht een sessie starten, krijgen alle spelers dezelfde puzzel, stuurt elke speler één antwoord in, gaat de sessie automatisch verder zodra iedereen heeft geantwoord of de leerkracht forceert, ziet de klas het resultaat en volgt na de laatste puzzel **"EINDE"**. Daarna komen type B en C.
 
 ## Werkwijze
 

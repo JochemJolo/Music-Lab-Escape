@@ -50,6 +50,11 @@ class HostSessionController extends Controller
 
     public function show(GameSession $session, PuzzleAudioService $audio): Response
     {
+        // Ook de leerkracht ziet na de laatste puzzel hetzelfde eindscherm.
+        if ($session->status === SessionStatus::Finished) {
+            return Inertia::render('finished');
+        }
+
         $session->load(['puzzleSet', 'currentPuzzle.options']);
 
         $players = $session->activePlayers()

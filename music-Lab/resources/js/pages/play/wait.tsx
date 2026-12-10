@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-type WaitStatus = 'waiting' | 'playing' | 'finished';
+type WaitStatus = 'waiting' | 'playing';
 
 type Props = {
     playerName: string;
@@ -69,12 +69,6 @@ export default function Wait({
                                     </p>
                                 )}
                             </>
-                        ) : null}
-
-                        {status === 'finished' ? (
-                            <p className="text-2xl font-semibold">
-                                Het spel is klaar.
-                            </p>
                         ) : null}
                     </div>
 

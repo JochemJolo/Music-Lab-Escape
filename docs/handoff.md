@@ -1,14 +1,14 @@
 # Handoff — Music Lab Escape Room
 
-> **Opgesteld:** 2026-12-09 · **Branch:** `main` · **Laatste codecommit:** SPEC-004 (`790fc07`, lokaal; niet gepusht)
+> **Opgesteld:** 2026-12-10 · **Branch:** `main` · **Laatste codecommit:** SPEC-004 (`790fc07`, lokaal; niet gepusht)
 > **Voor:** een sessie met verse context. Lees dit bestand eerst, daarna `AGENTS.md`.
-> **Status van de repo:** **SPEC-001, SPEC-006, SPEC-002/003 (type A) en SPEC-004 zijn gecommit** (`cbb4906`, `f0f9ea6` en `790fc07`). Alle checks zijn groen, inclusief `npm run build`. Niets is gepusht. De volgende slice is **SPEC-005** (eindscherm); daarna de rest van SPEC-002 (type B en C).
+> **Status van de repo:** **SPEC-001, SPEC-006, SPEC-002/003 (type A) en SPEC-004 zijn gecommit** (`cbb4906`, `f0f9ea6` en `790fc07`); **SPEC-005 (eindscherm "EINDE") is gebouwd maar nog niet gecommit.** Alle checks zijn groen, inclusief `npm run build`. Niets is gepusht. Hierna volgt de rest van **SPEC-002 (type B en C)**.
 
 ## 1. Waar het project staat
 
 - `music-Lab/` is een Laravel 13 + Inertia 3 + React 19 + TypeScript + Tailwind 4-starterkit met Fortify. De auth-pagina's zijn **optioneel**; het spel start zonder login (DEC-013).
 - **Het speldomein is begonnen:** naast `GameSession` en `Player` bestaan nu `PuzzleSet`, `Puzzle`, `PuzzleOption` en `PuzzleFragment`, met migraties, factories, een seed en feature-tests.
-- Een gast-host kan een sessie maken, de code en spelers zien, een speler verwijderen, het spel starten, het type A-geluid afspelen, geforceerd doorgaan en de volgende puzzel starten. Spelers kunnen joinen, wachten, de type A-puzzel zien, precies één antwoord insturen en daarna de onthulling met hun eigen resultaat bekijken.
+- Een gast-host kan een sessie maken, de code en spelers zien, een speler verwijderen, het spel starten, het type A-geluid afspelen, geforceerd doorgaan en de volgende puzzel starten. Spelers kunnen joinen, wachten, de type A-puzzel zien, precies één antwoord insturen, de onthulling met hun eigen resultaat bekijken en na de laatste puzzel het eindscherm **"EINDE"** zien.
 - De documentatie in `docs/` is de onderhoudbare bron; `Before the start/` is historisch en wordt niet bewerkt.
 
 ## 2. Wat vaststaat
@@ -64,11 +64,12 @@ Gebouwd:
 8. **SPEC-006 gebouwd:** puzzelset/puzzel-datamodel, placeholder-seed (DEC-014), sessie aanmaken zonder account, hostsleutel in een `HttpOnly`-cookie op `/host`, sessiescherm met code en actieve spelers, speler verwijderen, spel starten en host-only audio voor type A.
 9. **SPEC-002 (type A) en het type A-deel van SPEC-003 gebouwd:** `GET /play` toont alleen de huidige puzzel zonder `is_correct` of audio, één klik op een optie stuurt direct een `Attempt` in, het wachtscherm toont het gekozen antwoord, en de database weigert een tweede poging.
 10. **SPEC-004 gebouwd:** `GameFlowService` regelt de overgangen. Na de laatste actieve speler (of **Doorgaan**) gaat de sessie naar `revealed`; spelers zien dan hun eigen keuze, goed of fout en het juiste antwoord op SCR-11/12. De host ziet het juiste antwoord en de klasstatistiek op SCR-17 en start met **Volgende** de volgende puzzel. Verwijderen van de laatste niet-beantwoorde speler triggert de onthulling ook (DEC-010).
+11. **SPEC-005 gebouwd:** **Volgende** na de laatste puzzel zet de sessie op `finished`. Spelers en leerkracht zien dan hetzelfde minimale scherm `finished` met alleen **"EINDE"**; `/play`, `/play/wait` en het hostscherm sturen daarheen. Antwoorden en een nieuwe start worden geweigerd.
 
 ## 5. Wat **niet** is gedaan
 
-- Geen push, PR of merge. SPEC-006 staat lokaal in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6`, SPEC-004 in `790fc07`, de Vite-fix in `05cde74`; `main` is niet gepusht.
-- Geen eindscherm; dat is SPEC-005. Type B en C van SPEC-002 zijn nog niet gebouwd.
+- Geen push, PR of merge. SPEC-006 staat lokaal in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6`, SPEC-004 in `790fc07`, de Vite-fix in `05cde74`; `main` is niet gepusht. **SPEC-005 staat nog ongecommit in de werkboom.**
+- Type B en C van SPEC-002 zijn nog niet gebouwd; die zijn de laatste open spelslice.
 - Geen echte puzzelinhoud: de seed is een tijdelijke placeholder (DEC-014). Er zijn nog geen instrumentafbeeldingen; het type A-scherm toont daarom de labels van de opties.
 - Geen live update van het spelers- of antwoordscherm. Het sessiescherm heeft een knop **"Vernieuwen"**; de keuze polling/broadcasting staat open in T3.
 - T3, T6, T7 en T8 zijn open. T5 en T10 zijn beantwoord.
@@ -77,8 +78,8 @@ Gebouwd:
 
 | Check | Uitkomst |
 | --- | --- |
-| `composer test` (Pint + PHPStan + PHPUnit) | ✅ 100 tests, 97 geslaagd, 3 overgeslagen (Fortify-features uit) |
-| `npm run check` (format + lint) | ✅ 68 bestanden geformatteerd, 61 gecontroleerd |
+| `composer test` (Pint + PHPStan + PHPUnit) | ✅ 106 tests, 103 geslaagd, 3 overgeslagen (Fortify-features uit) |
+| `npm run check` (format + lint) | ✅ 69 bestanden geformatteerd, 62 gecontroleerd |
 | `npm run types:check` | ✅ |
 | `npm run build` | ✅ De Vite-alias is in deze sessie gelijkgetrokken naar `@voidzero-dev/vite-plus-core@8.3.8001`; `package.json` en `package-lock.json` zijn meegewijzigd. |
 
@@ -94,14 +95,14 @@ T3 blokkeert de eerste slice niet als je polling als voorlopige keuze vastlegt; 
 
 ## 8. Volgende slice
 
-`SPEC-001` ✅ → `SPEC-006` ✅ → `SPEC-002` (type A) ✅ → `SPEC-003` (type A) ✅ → `SPEC-004` ✅ → **`SPEC-005` (eindscherm "EINDE")** → `SPEC-002` (type B en C).
+`SPEC-001` ✅ → `SPEC-006` ✅ → `SPEC-002` (type A) ✅ → `SPEC-003` (type A) ✅ → `SPEC-004` ✅ → `SPEC-005` ✅ → **`SPEC-002` (type B en C)**.
 
-Daarmee is de eerste verticale slice bijna rond: leerkracht start een sessie met de seed-set, spelers joinen met een unieke gebruikersnaam, iedereen ziet dezelfde puzzel, elk stuurt één antwoord in, bij de laatste (of via "Doorgaan") volgt de onthulling, en de leerkracht start de volgende puzzel. De opzet moet 30+ spelers aankunnen.
+Daarmee is de eerste verticale slice rond: leerkracht start een sessie met de seed-set, spelers joinen met een unieke gebruikersnaam, iedereen ziet dezelfde puzzel, elk stuurt één antwoord in, bij de laatste (of via "Doorgaan") volgt de onthulling, de leerkracht start de volgende puzzel en na de laatste staat er **"EINDE"**. De opzet moet 30+ spelers aankunnen.
 
 ## 9. Bekende risico's
 
 1. **De Vite-aliasmismatch is opgelost en gecommit** in `05cde74`: `package.json` en `package-lock.json` staan nu op `@voidzero-dev/vite-plus-core@8.3.8001`; `npm run build` is groen.
-2. **SPEC-001 is gecommit in `af25458`, SPEC-006 in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6` en SPEC-004 in `790fc07`.** Alles staat lokaal op `main`; er is niet gepusht. Werkboom is schoon.
+2. **SPEC-001 is gecommit in `af25458`, SPEC-006 in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6` en SPEC-004 in `790fc07`.** SPEC-005 staat nog ongecommit in de werkboom. Alles staat lokaal op `main`; er is niet gepusht.
 3. **De seed is een placeholder** (DEC-014): één type A-puzzel met een toon en alleen labels. Het type A-scherm valt daarom terug op tekstknoppen in plaats van instrumentafbeeldingen; echte vragen, afbeeldingen en audio moeten nog worden aangeleverd. De wireframes zijn ook nog niet op A/B/C toegesneden.
 4. **Type B en C zijn nog niet gebouwd.** `PuzzleAnswerService` weigert die typen expliciet en het puzzelscherm toont een korte melding; bouw ze niet half.
 5. **FO §2, §6, §8 en §10 zijn niet leidend** en §2 is vervallen. Gebruik ze niet als bron voor gedrag.
@@ -129,5 +130,5 @@ Daarmee is de eerste verticale slice bijna rond: leerkracht start een sessie met
 ## 11. Eerste drie acties
 
 1. `git status --short` en `git log --oneline -5`; `main` is niet gepusht. Vraag de eigenaar of er gepusht of een PR gemaakt moet worden.
-2. Controleer de handmatige flow: sessie maken, spelers laten joinen, spel starten, "Speel geluid", een speler antwoorden, de automatische onthulling of **Doorgaan** controleren, de klasstatistiek bekijken en met **Volgende** naar de volgende puzzel gaan. Herhaal met 30 spelers als dat lukt.
-3. Begin daarna met **SPEC-005**: het eindscherm met **"EINDE"** zodra **Volgende** na de laatste puzzel de sessie op `finished` zet. Daarna de rest van SPEC-002 (type B en C).
+2. Controleer de handmatige flow: sessie maken, spelers laten joinen, spel starten, "Speel geluid", een speler antwoorden, de automatische onthulling of **Doorgaan** controleren, de klasstatistiek bekijken, met **Volgende** verder gaan en na de laatste puzzel **"EINDE"** controleren op zowel spelers- als hostscherm. Herhaal met 30 spelers als dat lukt.
+3. Begin daarna met de rest van **SPEC-002**: type B (slepen/tikken naar een soortvak) en type C (4 fragmenten aan 4 instrumenten), inclusief de bijbehorende antwoordpayloads in `PuzzleAnswerService` en de schermen SCR-08/09.

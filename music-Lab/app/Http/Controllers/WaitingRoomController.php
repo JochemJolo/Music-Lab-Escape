@@ -23,6 +23,11 @@ class WaitingRoomController extends Controller
 
         $session = $player->session;
 
+        // Na de laatste puzzel is er geen wachtkamer meer, maar het eindscherm.
+        if ($session->status === SessionStatus::Finished) {
+            return redirect()->route('play.result');
+        }
+
         // De speler wacht na het insturen van een antwoord (SCR-10). Wie nog
         // niet heeft geantwoord, hoort op het puzzelscherm te staan.
         if ($session->status === SessionStatus::Playing) {

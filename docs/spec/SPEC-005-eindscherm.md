@@ -38,6 +38,15 @@ Na de onthulling van de laatste puzzel brengt de leerkracht de sessie naar het e
 - [SCR-14](../ontwerp/README.md#schermregister)
 - [TO §5 Domeinmodel](../technisch-ontwerp.md#5-domeinmodel-concept)
 
+## Implementatie (2026-12-10)
+
+- `GameFlowService::next()` zet na de onthulling van de laatste puzzel de sessie op `status = finished` met `finished_at`. Dat bestond al voor SPEC-004; SPEC-005 maakt het eindscherm zichtbaar.
+- `GET /play/result` (`ResultController`) toont het gedeelde Inertia-scherm `finished` met alleen de tekst **"EINDE"**. Een speler zonder deelname gaat naar `/join`; buiten de `finished`-fase gaat hij terug naar `/play`.
+- `GET /play` en `/play/wait` sturen in een `finished`-sessie door naar `/play/result`, zodat herladen altijd op het eindscherm uitkomt.
+- Het hostscherm `GET /host/sessions/{session}` geeft in `finished` hetzelfde component `finished` terug; spelers en leerkracht zien dus exact hetzelfde scherm.
+- Antwoorden blijven geweigerd (`PuzzleAnswerService` checkt `finished` eerst) en een nieuwe start wordt geweigerd (`HostSessionService::start` accepteert alleen `waiting`).
+- Tests: `tests/Feature/FinishedTest.php`.
+
 ## Open punten
 
 - Bewaartermijn van de sessie na `finished`: [T7](../map/T7-privacy-toegankelijkheid.md).

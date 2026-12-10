@@ -6,6 +6,7 @@ use App\Http\Controllers\HostPuzzleAudioController;
 use App\Http\Controllers\HostSessionController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\PuzzleController;
+use App\Http\Controllers\ResultController;
 use App\Http\Controllers\WaitingRoomController;
 use App\Http\Middleware\EnsureHostSession;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,8 @@ Route::get('play', [PuzzleController::class, 'show'])->name('play.show');
 Route::post('play/answer', [AnswerController::class, 'store'])
     ->middleware('throttle:answers')
     ->name('play.answer');
+
+Route::get('play/result', [ResultController::class, 'show'])->name('play.result');
 
 // Hosten kan zonder account (DEC-013). De hostroutes zijn daarom niet achter
 // de auth-middleware; elke sessieroute controleert de hostsleutel-cookie.
