@@ -1,5 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 type WaitStatus = 'waiting' | 'playing' | 'finished';
 
@@ -80,6 +81,14 @@ export default function Wait({
                     <p className="text-lg text-muted-foreground">
                         Laat dit scherm openstaan.
                     </p>
+
+                    <Button
+                        variant="outline"
+                        className="h-14 text-xl"
+                        onClick={() => router.reload()}
+                    >
+                        Vernieuwen
+                    </Button>
                 </main>
             </div>
         </>

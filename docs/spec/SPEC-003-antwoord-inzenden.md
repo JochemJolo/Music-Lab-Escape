@@ -50,7 +50,8 @@ De speler stuurt precies één antwoord in voor de puzzel van dit moment en ziet
 - De unieke index op (`player_id`, `puzzle_id`) is in de migratie afgedwongen; een gelijktijdige tweede inzending wordt daarop afgewezen (AC-2, AC-9).
 - Het wachtscherm `resources/js/pages/play/wait.tsx` (SCR-10) toont het gekozen antwoord en een laadindicator, nooit `is_correct` (AC-5, AC-6).
 - Herladen van `/play` na een poging brengt de speler terug naar het wachtscherm (AC-7).
-- Tests: `tests/Feature/PlayPuzzleTest.php`. De payloads voor type B en C volgen met die schermen; de validatie is nu toegespitst op type A.
+- De onthulling en de klasstatistiek zijn met SPEC-004 gebouwd: in `revealed` toont `GET /play` het scherm `play/reveal` met het juiste antwoord en, indien aanwezig, de eigen poging.
+- Tests: `tests/Feature/PlayPuzzleTest.php` en `tests/Feature/RevealTest.php`. De payloads voor type B en C volgen met die schermen; de validatie is nu toegespitst op type A.
 
 ## Open punten
 

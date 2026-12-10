@@ -39,6 +39,10 @@ Route::middleware(EnsureHostSession::class)->group(function () {
         ->name('host.sessions.show');
     Route::post('host/sessions/{session}/start', [HostSessionController::class, 'start'])
         ->name('host.sessions.start');
+    Route::post('host/sessions/{session}/reveal', [HostSessionController::class, 'reveal'])
+        ->name('host.sessions.reveal');
+    Route::post('host/sessions/{session}/next', [HostSessionController::class, 'next'])
+        ->name('host.sessions.next');
     Route::get('host/sessions/{session}/audio', [HostPuzzleAudioController::class, 'show'])
         ->name('host.sessions.audio');
     Route::delete('host/sessions/{session}/players/{player}', [HostPlayerController::class, 'destroy'])

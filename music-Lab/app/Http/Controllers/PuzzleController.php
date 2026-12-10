@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\SessionPhase;
 use App\Enums\SessionStatus;
+use App\Models\Player;
+use App\Models\Puzzle;
 use App\Models\PuzzleOption;
 use App\Services\ParticipationService;
 use Illuminate\Http\RedirectResponse;
@@ -26,11 +28,11 @@ class PuzzleController extends Controller
 
         $session = $player->session;
 
-        if ($session->status !== SessionStatus::Playing) {
+        if ($session->status === SessionStatus::Finished) {
             return redirect()->route('play.wait');
         }
 
-        if ($session->phase !== SessionPhase::Question) {
+        if ($session->status !== SessionStatus::Playing) {
             return redirect()->route('play.wait');
         }
 
@@ -38,6 +40,10 @@ class PuzzleController extends Controller
 
         if ($puzzle === null) {
             return redirect()->route('play.wait');
+        }
+
+        if ($session->phase === SessionPhase::Revealed) {
+            return $this->reveal($player, $puzzle);
         }
 
         if ($player->attempts()->where('puzzle_id', $puzzle->id)->exists()) {
@@ -60,6 +66,40 @@ class PuzzleController extends Controller
                     ])
                     ->values(),
             ],
+        ]);
+    }
+
+    /**
+     * De onthulling: het juiste antwoord en, als de speler had geantwoord,
+     * zijn eigen keuze en resultaat (SPEC-004 AC-3).
+     */
+    private function reveal(Player $player, Puzzle $puzzle): Response
+    {
+        $puzzle->loadMissing('options');
+
+        $attempt = $player->attempts()->where('puzzle_id', $puzzle->id)->first();
+        $correctOption = $puzzle->options->firstWhere('is_correct', true);
+
+        $chosenOption = null;
+
+        if ($attempt !== null) {
+            $optionId = $attempt->answer['option_id'] ?? null;
+
+            if (is_int($optionId)) {
+                $chosenOption = $puzzle->options->firstWhere('id', $optionId);
+            }
+        }
+
+        return Inertia::render('play/reveal', [
+            'playerName' => $player->name,
+            'sessionCode' => $player->session->code,
+            'puzzle' => [
+                'type' => $puzzle->type->value,
+                'question' => $puzzle->question,
+                'correctAnswer' => $correctOption?->label,
+            ],
+            'chosenAnswer' => $chosenOption?->label,
+            'isCorrect' => $attempt?->is_correct,
         ]);
     }
 }

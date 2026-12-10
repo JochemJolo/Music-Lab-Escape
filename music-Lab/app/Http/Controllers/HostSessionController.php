@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SessionPhase;
 use App\Enums\SessionStatus;
 use App\Exceptions\GameNotStartableException;
 use App\Http\Requests\StoreGameSessionRequest;
+use App\Models\Attempt;
 use App\Models\GameSession;
 use App\Models\Player;
 use App\Models\PuzzleSet;
+use App\Services\GameFlowService;
 use App\Services\HostSessionService;
 use App\Services\PuzzleAudioService;
 use Illuminate\Http\RedirectResponse;
@@ -47,7 +50,7 @@ class HostSessionController extends Controller
 
     public function show(GameSession $session, PuzzleAudioService $audio): Response
     {
-        $session->load(['puzzleSet', 'currentPuzzle']);
+        $session->load(['puzzleSet', 'currentPuzzle.options']);
 
         $players = $session->activePlayers()
             ->orderBy('joined_at')
@@ -56,11 +59,28 @@ class HostSessionController extends Controller
 
         $puzzleCount = $session->puzzleSet?->puzzles()->count() ?? 0;
 
-        $audioUrl = $session->currentPuzzle !== null
-            && $session->status === SessionStatus::Playing
-            && $audio->pathFor($session->currentPuzzle) !== null
-                ? route('host.sessions.audio', $session)
-                : null;
+        $isPlaying = $session->status === SessionStatus::Playing;
+        $isQuestion = $isPlaying && $session->phase === SessionPhase::Question;
+        $isRevealed = $isPlaying && $session->phase === SessionPhase::Revealed;
+
+        $attempts = collect();
+
+        if ($isPlaying && $session->currentPuzzle !== null) {
+            $attempts = Attempt::query()
+                ->where('puzzle_id', $session->currentPuzzle->id)
+                ->whereIn('player_id', $players->pluck('id'))
+                ->get()
+                ->keyBy('player_id');
+        }
+
+        $activeCount = $players->count();
+        $answeredCount = $attempts->count();
+        $correctCount = $attempts->where('is_correct', true)->count();
+
+        // Het juiste antwoord gaat pas mee in de onthulling (SPEC-004 AC-4).
+        $correctAnswer = $isRevealed
+            ? $session->currentPuzzle?->options->firstWhere('is_correct', true)?->label
+            : null;
 
         return Inertia::render('host/show', [
             'session' => [
@@ -72,21 +92,35 @@ class HostSessionController extends Controller
                 'canStart' => $session->status === SessionStatus::Waiting
                     && $players->isNotEmpty()
                     && $puzzleCount > 0,
+                'canForce' => $isQuestion && $answeredCount < $activeCount,
                 'currentPuzzle' => $session->currentPuzzle === null ? null : [
                     'position' => $session->currentPuzzle->position,
                     'type' => $session->currentPuzzle->type->value,
                     'question' => $session->currentPuzzle->question,
                 ],
-                'audioUrl' => $audioUrl,
+                'correctAnswer' => $correctAnswer,
+                'statistics' => $isRevealed && $session->currentPuzzle !== null ? [
+                    'correct' => $correctCount,
+                    'active' => $activeCount,
+                    'unanswered' => max(0, $activeCount - $answeredCount),
+                ] : null,
+                'audioUrl' => $session->currentPuzzle !== null
+                    && $isPlaying
+                    && $audio->pathFor($session->currentPuzzle) !== null
+                        ? route('host.sessions.audio', $session)
+                        : null,
             ],
             'players' => $players
                 ->map(fn (Player $player): array => [
                     'id' => $player->id,
                     'name' => $player->name,
                     'deleteUrl' => route('host.sessions.players.destroy', [$session, $player]),
+                    'hasAnswered' => $isPlaying && $attempts->has($player->id),
                 ])
                 ->values(),
             'startUrl' => route('host.sessions.start', $session),
+            'revealUrl' => route('host.sessions.reveal', $session),
+            'nextUrl' => route('host.sessions.next', $session),
         ]);
     }
 
@@ -99,6 +133,20 @@ class HostSessionController extends Controller
                 'start' => $exception->getMessage(),
             ]);
         }
+
+        return back();
+    }
+
+    public function reveal(GameSession $session, GameFlowService $flow): RedirectResponse
+    {
+        $flow->reveal($session);
+
+        return back();
+    }
+
+    public function next(GameSession $session, GameFlowService $flow): RedirectResponse
+    {
+        $flow->next($session);
 
         return back();
     }

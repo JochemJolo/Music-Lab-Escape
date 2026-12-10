@@ -1,6 +1,6 @@
 # Technisch ontwerp — Music Lab Escape Room
 
-> **Status:** in opbouw · **Versie:** 0.7 · **Bijgewerkt:** 2026-12-09
+> **Status:** in opbouw · **Versie:** 0.8 · **Bijgewerkt:** 2026-12-09
 > **Leidend voor:** architectuur, domeinmodel, routes, beveiliging, teststrategie
 > **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-008](besluiten/DEC-008-volgende-puzzel.md), [DEC-009](besluiten/DEC-009-puzzel-a-direct.md), [DEC-010](besluiten/DEC-010-deelname-regels.md), [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md), [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md), [DEC-013](besluiten/DEC-013-geen-account-nodig.md), [DEC-014](besluiten/DEC-014-placeholder-seed.md) — klassikaal, individuele spelers, host zonder account, geen `Room`
 > **Bron:** `Before the start/Mijn Technisch ontwerp.png`, `Before the start/Technisch ontwerp van AI.png`, starter kit in `music-Lab/`
@@ -85,7 +85,9 @@ De definitieve paden, route-namen en Inertia-props worden per slice vastgelegd i
 
 **Geïmplementeerd in SPEC-006:** `GET /host/sessions/create`, `POST /host/sessions`, `GET /host/sessions/{session}`, `POST /host/sessions/{session}/start`, `GET /host/sessions/{session}/audio` en `DELETE /host/sessions/{session}/players/{player}`. De route om een sessie aan te maken is openbaar maar rate-limited; de overige sessieroutes controleren de hostsleutel-cookie.
 
-**Geïmplementeerd in SPEC-002/003 (type A):** `GET /play` en `POST /play/answer` (rate-limited). `/play` toont alleen de huidige puzzel; `/play/answer` bewaart één poging en stuurt naar `/play/wait`. De onthulling (`/host/sessions/{session}/reveal`) en de volgende puzzel (`/next`) volgen met SPEC-004; `/play/result` met SPEC-005.
+**Geïmplementeerd in SPEC-002/003 (type A):** `GET /play` en `POST /play/answer` (rate-limited). `/play` toont alleen de huidige puzzel; `/play/answer` bewaart één poging en stuurt naar `/play/wait`.
+
+**Geïmplementeerd in SPEC-004:** `POST /host/sessions/{session}/reveal` (**Doorgaan**) en `POST /host/sessions/{session}/next` (**Volgende**). De spelerskant toont in `revealed` de onthulling op `/play`; het hostscherm toont dan het juiste antwoord en de klasstatistiek. `/play/result` volgt met SPEC-005.
 
 De hostroutes staan **niet** achter de auth-middleware (DEC-013). Elke route met `{session}` controleert de hostsleutel uit de cookie; de route om een sessie aan te maken is openbaar maar rate-limited. De spelersroutes gebruiken het deelname-token, niet de hostsleutel.
 
@@ -117,7 +119,7 @@ Puzzle 1──* Attempt
 
 In de code heet het sessiemodel `GameSession` met tabel `game_sessions`, omdat Laravel de tabelnaam `sessions` al gebruikt voor de PHP-sessies. Het domeinbegrip blijft **sessie**.
 
-Gebouwd in SPEC-001/006 en SPEC-002/003 (type A): `GameSession`, `Player`, `PuzzleSet`, `Puzzle`, `PuzzleOption`, `PuzzleFragment` en `Attempt`. De eerste puzzel van de set wordt bij de start aangewezen; de sessie houdt met `current_puzzle_id` en `phase` één gedeelde positie bij. Een `Attempt` bewaart het antwoord als JSON en `is_correct`; de unieke index op (`player_id`, `puzzle_id`) dwingt één poging af.
+Gebouwd in SPEC-001/006, SPEC-002/003 (type A) en SPEC-004: `GameSession`, `Player`, `PuzzleSet`, `Puzzle`, `PuzzleOption`, `PuzzleFragment` en `Attempt`. De eerste puzzel van de set wordt bij de start aangewezen; de sessie houdt met `current_puzzle_id` en `phase` één gedeelde positie bij. Een `Attempt` bewaart het antwoord als JSON en `is_correct`; de unieke index op (`player_id`, `puzzle_id`) dwingt één poging af. De fase-overgangen en de volledigheidcheck staan in `GameFlowService`; de inzending en beoordeling in `PuzzleAnswerService`.
 
 Regels die in de domeinlaag horen:
 

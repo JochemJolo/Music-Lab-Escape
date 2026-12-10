@@ -77,6 +77,14 @@ class PlayPuzzleTest extends TestCase
         ])->assertRedirect(route('play.wait'));
 
         $this->player = Player::query()->sole();
+
+        // Een tweede actieve speler houdt de sessie in de vraagfase nadat Sam
+        // antwoordt; de automatische onthulling is getest in RevealTest.
+        Player::factory()->create([
+            'game_session_id' => $this->session->id,
+            'name' => 'Kim',
+            'name_key' => 'kim',
+        ]);
     }
 
     public function test_player_in_a_waiting_session_is_sent_to_the_waiting_room(): void

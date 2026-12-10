@@ -12,6 +12,12 @@ import {
 
 type PuzzleType = 'A' | 'B' | 'C';
 
+type Statistics = {
+    correct: number;
+    active: number;
+    unanswered: number;
+};
+
 type HostSession = {
     id: number;
     code: string;
@@ -19,11 +25,14 @@ type HostSession = {
     phase: 'question' | 'revealed';
     puzzleCount: number;
     canStart: boolean;
+    canForce: boolean;
     currentPuzzle: {
         position: number;
         type: PuzzleType;
         question: string;
     } | null;
+    correctAnswer: string | null;
+    statistics: Statistics | null;
     audioUrl: string | null;
 };
 
@@ -31,15 +40,24 @@ type HostPlayer = {
     id: number;
     name: string;
     deleteUrl: string;
+    hasAnswered: boolean;
 };
 
 type Props = {
     session: HostSession;
     players: HostPlayer[];
     startUrl: string;
+    revealUrl: string;
+    nextUrl: string;
 };
 
-export default function HostShow({ session, players, startUrl }: Props) {
+export default function HostShow({
+    session,
+    players,
+    startUrl,
+    revealUrl,
+    nextUrl,
+}: Props) {
     const { errors } = usePage().props;
     const [playerToRemove, setPlayerToRemove] = useState<HostPlayer | null>(
         null,
@@ -47,9 +65,18 @@ export default function HostShow({ session, players, startUrl }: Props) {
 
     const isWaiting = session.status === 'waiting';
     const isPlaying = session.status === 'playing';
+    const isRevealed = isPlaying && session.phase === 'revealed';
 
     const startGame = () => {
         router.post(startUrl, {}, { preserveScroll: true });
+    };
+
+    const forceReveal = () => {
+        router.post(revealUrl, {}, { preserveScroll: true });
+    };
+
+    const nextPuzzle = () => {
+        router.post(nextUrl, {}, { preserveScroll: true });
     };
 
     const removePlayer = () => {
@@ -145,7 +172,7 @@ export default function HostShow({ session, players, startUrl }: Props) {
                             </div>
                         ) : null}
 
-                        {isPlaying ? (
+                        {isPlaying && !isRevealed ? (
                             <div className="space-y-4">
                                 <p className="text-lg text-muted-foreground">
                                     Alle spelers zien dezelfde vraag. Het spel
@@ -173,6 +200,78 @@ export default function HostShow({ session, players, startUrl }: Props) {
                                         Speel geluid
                                     </Button>
                                 ) : null}
+
+                                {session.canForce ? (
+                                    <div className="space-y-2 rounded-lg border border-dashed p-4">
+                                        <p className="text-lg font-semibold">
+                                            Nog niet iedereen heeft geantwoord.
+                                        </p>
+                                        <p className="text-lg">
+                                            Je kunt toch naar de onthulling
+                                            gaan. Wie niet antwoordde, telt als
+                                            niet goed.
+                                        </p>
+                                        <Button
+                                            variant="outline"
+                                            className="h-14 w-full text-xl"
+                                            onClick={forceReveal}
+                                        >
+                                            Doorgaan
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <p className="text-lg text-muted-foreground">
+                                        Iedereen heeft geantwoord.
+                                    </p>
+                                )}
+                            </div>
+                        ) : null}
+
+                        {isRevealed ? (
+                            <div className="space-y-4">
+                                <p className="text-lg font-semibold text-muted-foreground">
+                                    Onthulling
+                                </p>
+
+                                <div className="rounded-lg border p-5 text-center">
+                                    <p className="text-xl">
+                                        Het juiste antwoord
+                                    </p>
+                                    <p className="text-4xl font-bold">
+                                        {session.correctAnswer ?? 'onbekend'}
+                                    </p>
+                                </div>
+
+                                {session.statistics ? (
+                                    <div
+                                        className="space-y-2 rounded-lg border bg-muted/30 p-5"
+                                        aria-live="polite"
+                                    >
+                                        <p className="text-2xl font-semibold">
+                                            {session.statistics.correct} van{' '}
+                                            {session.statistics.active} spelers
+                                            hadden het goed.
+                                        </p>
+                                        {session.statistics.unanswered > 0 ? (
+                                            <p className="text-lg">
+                                                {session.statistics.unanswered}{' '}
+                                                {session.statistics
+                                                    .unanswered === 1
+                                                    ? 'speler heeft'
+                                                    : 'spelers hebben'}{' '}
+                                                niet geantwoord en tellen als
+                                                niet goed.
+                                            </p>
+                                        ) : null}
+                                    </div>
+                                ) : null}
+
+                                <Button
+                                    className="h-16 w-full text-2xl"
+                                    onClick={nextPuzzle}
+                                >
+                                    Volgende
+                                </Button>
                             </div>
                         ) : null}
                     </section>
@@ -202,7 +301,8 @@ export default function HostShow({ session, players, startUrl }: Props) {
                         </div>
 
                         <p className="text-lg text-muted-foreground">
-                            Nieuwe spelers zie je na "Vernieuwen".
+                            Nieuwe spelers en antwoorden zie je na
+                            &quot;Vernieuwen&quot;.
                         </p>
 
                         {players.length === 0 ? (
@@ -219,8 +319,17 @@ export default function HostShow({ session, players, startUrl }: Props) {
                                         key={player.id}
                                         className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3"
                                     >
-                                        <span className="truncate text-xl">
-                                            {player.name}
+                                        <span className="min-w-0">
+                                            <span className="block truncate text-xl">
+                                                {player.name}
+                                            </span>
+                                            {isPlaying ? (
+                                                <span className="block text-lg text-muted-foreground">
+                                                    {player.hasAnswered
+                                                        ? 'Heeft geantwoord'
+                                                        : 'Wacht nog'}
+                                                </span>
+                                            ) : null}
                                         </span>
                                         <Button
                                             variant="outline"

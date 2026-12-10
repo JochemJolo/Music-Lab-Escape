@@ -47,6 +47,16 @@ Zodra iedereen heeft geantwoord (of de leerkracht forceert), ziet de klas de ont
 - [TO §5 Domeinmodel](../technisch-ontwerp.md#5-domeinmodel-concept)
 - [TO §4 Routes](../technisch-ontwerp.md#4-routes-concept)
 
+## Implementatie (2026-12-09)
+
+- `GameFlowService` bezit alle fase-overgangen. `reveal()` is een voorwaardelijke update (`status = playing` én `phase = question`) en dus idempotent; `revealIfComplete()` telt de actieve spelers en hun pogingen en onthult zodra iedereen heeft geantwoord. `next()` neemt een rijlock en zet de sessie naar de volgende puzzel of, na de laatste, naar `finished`.
+- `PuzzleAnswerService` doet de inzending en de volledigheidcheck in één transactie met een rijlock op de sessie. Twee laatste inzendingen leveren daardoor precies één overgang op; een inzending die na de overgang binnenkomt, wordt geweigerd (AC-1, AC-2, AC-8).
+- `GET /play` toont in `revealed` het scherm `resources/js/pages/play/reveal.tsx` (SCR-11/12): de eigen keuze, goed of fout en het juiste antwoord. Wie niet antwoordde, ziet "Je hebt niet geantwoord." zonder eigen resultaat (AC-3, AC-7, AC-10).
+- `HostSessionController@show` geeft `correctAnswer` en `statistics` pas in `revealed`. De statistiek telt alleen actieve spelers en niet-beantwoord telt als niet goed; `canForce` is alleen waar in `question` zolang niet iedereen heeft geantwoord (AC-4, AC-5, AC-6).
+- De hostroutes `POST /host/sessions/{session}/reveal` (**Doorgaan**) en `POST /host/sessions/{session}/next` (**Volgende**) zijn gebouwd; `HostPlayerController` herhaalt na het verwijderen van een speler de volledigheidcheck (DEC-010).
+- `next()` op de laatste puzzel zet de sessie op `finished`; het eindscherm zelf is SPEC-005.
+- Tests: `tests/Feature/RevealTest.php`. De antwoordtests in `PlayPuzzleTest` gebruiken nu twee spelers, zodat de vraagfase open blijft tot de laatste poging.
+
 ## Open punten
 
 Geen; DEC-003, DEC-006 en DEC-008 dekken de flow.

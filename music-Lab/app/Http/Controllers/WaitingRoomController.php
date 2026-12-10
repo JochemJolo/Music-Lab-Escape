@@ -26,12 +26,16 @@ class WaitingRoomController extends Controller
         // De speler wacht na het insturen van een antwoord (SCR-10). Wie nog
         // niet heeft geantwoord, hoort op het puzzelscherm te staan.
         if ($session->status === SessionStatus::Playing) {
+            if ($session->phase === SessionPhase::Revealed) {
+                return redirect()->route('play.show');
+            }
+
             $puzzle = $session->currentPuzzle;
             $attempt = $puzzle === null
                 ? null
                 : $player->attempts()->where('puzzle_id', $puzzle->id)->first();
 
-            if ($puzzle !== null && $session->phase === SessionPhase::Question && $attempt === null) {
+            if ($puzzle !== null && $attempt === null) {
                 return redirect()->route('play.show');
             }
 
