@@ -1,8 +1,8 @@
 # Handoff — Music Lab Escape Room
 
-> **Opgesteld:** 2026-12-12 · **Branch:** `feat/puzzeltype-b-en-c` (PR [#1](https://github.com/JochemJolo/Music-Lab-Escape/pull/1)) · **Laatste codecommit:** SPEC-002 type B/C (`25bee76`)
+> **Opgesteld:** 2026-12-12 · **Branch:** `main` · **Laatste codecommit:** SPEC-002 type B/C (`25bee76`, gemerged in `5b2a67a`)
 > **Voor:** een sessie met verse context. Lees dit bestand eerst, daarna `AGENTS.md`.
-> **Status van de repo:** **SPEC-001, SPEC-006, SPEC-002 (type A, B en C), SPEC-003, SPEC-004 en SPEC-005 zijn gebouwd.** De type B/C-code staat in `25bee76`, de docs in `9f188d4`; de branch is gepusht en PR #1 staat open tegen `main`. Alle checks zijn groen, inclusief `npm run build`. De functionele eerste slice is compleet; hierna volgen handmatige controle, echte content en de realtime-keuze (T3).
+> **Status van de repo:** **SPEC-001, SPEC-006, SPEC-002 (type A, B en C), SPEC-003, SPEC-004 en SPEC-005 zijn gebouwd.** De type B/C-code staat in `25bee76`, de docs in `9f188d4`; PR [#1](https://github.com/JochemJolo/Music-Lab-Escape/pull/1) is gemerged in `5b2a67a` op `main` en de branch is verwijderd. Alle checks zijn groen, inclusief `npm run build`. De functionele eerste slice is compleet; hierna volgen handmatige controle, echte content en de realtime-keuze (T3).
 
 ## 1. Waar het project staat
 
@@ -132,6 +132,6 @@ Wat nog rest is geen nieuwe spelslice: de handmatige controle met een klas, het 
 
 ## 11. Eerste drie acties
 
-1. `git status --short` en `git log --oneline -5`; `main` is niet gepusht. Vraag de eigenaar of er gepusht of een PR gemaakt moet worden.
+1. `git status --short` en `git log --oneline -5`; `main` staat gelijk met `origin/main` na de merge van PR #1.
 2. Controleer de handmatige flow: sessie maken, spelers laten joinen, spel starten, een A-puzzel met "Speel geluid" en een klik spelen, een B-puzzel met een soortvak en **Klaar** spelen, een C-puzzel met vier fragmenten en vier instrumenten spelen, de automatische onthulling of **Doorgaan** controleren, de klasstatistiek bekijken, met **Volgende** verder gaan en na de laatste puzzel **"EINDE"** controleren op zowel spelers- als hostscherm. Herhaal met 30 spelers als dat lukt.
 3. Daarna: vervang de placeholder-seed door echte content (DEC-014), maak de wireframes voor SCR-07/08/09 en beantwoord T3 (realtime) voordat je aan schaal of deployment begint.
