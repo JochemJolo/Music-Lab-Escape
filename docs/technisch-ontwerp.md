@@ -1,6 +1,6 @@
 # Technisch ontwerp — Music Lab Escape Room
 
-> **Status:** in opbouw · **Versie:** 0.9 · **Bijgewerkt:** 2026-12-10
+> **Status:** in opbouw · **Versie:** 0.10 · **Bijgewerkt:** 2026-12-12
 > **Leidend voor:** architectuur, domeinmodel, routes, beveiliging, teststrategie
 > **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-008](besluiten/DEC-008-volgende-puzzel.md), [DEC-009](besluiten/DEC-009-puzzel-a-direct.md), [DEC-010](besluiten/DEC-010-deelname-regels.md), [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md), [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md), [DEC-013](besluiten/DEC-013-geen-account-nodig.md), [DEC-014](besluiten/DEC-014-placeholder-seed.md) — klassikaal, individuele spelers, host zonder account, geen `Room`
 > **Bron:** `Before the start/Mijn Technisch ontwerp.png`, `Before the start/Technisch ontwerp van AI.png`, starter kit in `music-Lab/`
@@ -70,6 +70,7 @@ Regels:
 | GET | `/play/wait` | speler | Wachtkamer |
 | GET | `/play` | speler | Huidige puzzel of onthulling |
 | POST | `/play/answer` | speler | Eén antwoord insturen |
+| GET | `/play/fragments/{fragment}/audio` | speler | Audio van een fragment van de huidige type C-puzzel (DEC-012) |
 | GET | `/play/result` | speler | Eindscherm met "EINDE" |
 | GET | `/host/sessions/create` | bezoeker | Puzzelsetkeuze; sessie aanmaken |
 | POST | `/host/sessions` | bezoeker | Sessie aanmaken met de seed-set; hostsleutel zetten |
@@ -86,6 +87,8 @@ De definitieve paden, route-namen en Inertia-props worden per slice vastgelegd i
 **Geïmplementeerd in SPEC-006:** `GET /host/sessions/create`, `POST /host/sessions`, `GET /host/sessions/{session}`, `POST /host/sessions/{session}/start`, `GET /host/sessions/{session}/audio` en `DELETE /host/sessions/{session}/players/{player}`. De route om een sessie aan te maken is openbaar maar rate-limited; de overige sessieroutes controleren de hostsleutel-cookie.
 
 **Geïmplementeerd in SPEC-002/003 (type A):** `GET /play` en `POST /play/answer` (rate-limited). `/play` toont alleen de huidige puzzel; `/play/answer` bewaart één poging en stuurt naar `/play/wait`.
+
+**Geïmplementeerd in SPEC-002 (type B en C):** type B gebruikt dezelfde `POST /play/answer` met één `option_id`; de opties zijn de soortvakken. Type C stuurt vier `fragment_id` → `option_id`-paren en heeft per fragment een eigen `GET /play/fragments/{fragment}/audio`. Die route controleert dat de speler meedoet, dat de sessie in `question` staat en dat het fragment bij de huidige type C-puzzel hoort; een gast of een fragment van een andere puzzel krijgt 403/404. Type A-audio blijft uitsluitend via de hostroute lopen.
 
 **Geïmplementeerd in SPEC-004:** `POST /host/sessions/{session}/reveal` (**Doorgaan**) en `POST /host/sessions/{session}/next` (**Volgende**). De spelerskant toont in `revealed` de onthulling op `/play`; het hostscherm toont dan het juiste antwoord en de klasstatistiek.
 
@@ -112,7 +115,7 @@ Puzzle 1──* Attempt
 | `Session` | code, status, started_at, finished_at, host_token_hash, puzzle_set_id, current_puzzle_id, phase | Status: `waiting`, `playing`, `finished`. Fase: `question`, `revealed`. Geen `user_id`: de host is een gast met een hostsleutel (DEC-013) |
 | `Player` | naam, name_key, session_id, token_hash, joined_at, removed_at | Alleen een gebruikersnaam; **uniek binnen de sessie** (DEC-005). `name_key` maakt de vergelijking hoofdletterongevoelig; het token wordt gehasht opgeslagen. Verwijderen is zacht: `removed_at` (DEC-010) |
 | `Puzzle` | type (`A`/`B`/`C`), vraag, audio, afbeelding, puzzle_set_id, volgorde | Type bepaalt de UI. `audio_path` en `image_path` zijn relatief aan `resources/audio` en `resources/img`; de client levert nooit een pad aan |
-| `PuzzleOption` | puzzle_id, label, afbeelding, is_correct, volgorde | A en B: antwoordopties met één juiste. C: de vier instrumenten, één juiste per fragment |
+| `PuzzleOption` | puzzle_id, label, afbeelding, is_correct, volgorde | A en B: antwoordopties met één juiste. C: de vier instrumenten; welk fragment erbij hoort staat in `PuzzleFragment.correct_option_id` |
 | `PuzzleFragment` | puzzle_id, audio_path, correct_option_id, positie | **Alleen type C** (DEC-007). `correct_option_id` wijst naar het instrument van dat fragment |
 | `Attempt` | player_id, puzzle_id, answer (JSON), is_correct, created_at | **Eén per speler per puzzel**; unieke index op (`player_id`, `puzzle_id`) |
 | `PuzzleSet` | naam, omschrijving | Gekozen op het puzzelsetkeuzescherm; in v1 gevuld door de seed (DEC-011, DEC-014) |
@@ -121,11 +124,12 @@ Puzzle 1──* Attempt
 
 In de code heet het sessiemodel `GameSession` met tabel `game_sessions`, omdat Laravel de tabelnaam `sessions` al gebruikt voor de PHP-sessies. Het domeinbegrip blijft **sessie**.
 
-Gebouwd in SPEC-001/006, SPEC-002/003 (type A) en SPEC-004: `GameSession`, `Player`, `PuzzleSet`, `Puzzle`, `PuzzleOption`, `PuzzleFragment` en `Attempt`. De eerste puzzel van de set wordt bij de start aangewezen; de sessie houdt met `current_puzzle_id` en `phase` één gedeelde positie bij. Een `Attempt` bewaart het antwoord als JSON en `is_correct`; de unieke index op (`player_id`, `puzzle_id`) dwingt één poging af. De fase-overgangen en de volledigheidcheck staan in `GameFlowService`; de inzending en beoordeling in `PuzzleAnswerService`.
+Gebouwd in SPEC-001/006, SPEC-002/003 (type A, B en C), SPEC-004 en SPEC-005: `GameSession`, `Player`, `PuzzleSet`, `Puzzle`, `PuzzleOption`, `PuzzleFragment` en `Attempt`. De eerste puzzel van de set wordt bij de start aangewezen; de sessie houdt met `current_puzzle_id` en `phase` één gedeelde positie bij. Een `Attempt` bewaart het antwoord als JSON en `is_correct`; de unieke index op (`player_id`, `puzzle_id`) dwingt één poging af. De fase-overgangen en de volledigheidcheck staan in `GameFlowService`; de inzending en beoordeling in `PuzzleAnswerService`. `HostSessionService::start` weigert een set met een puzzel die niet compleet is: A met 2–4 opties en één juiste, B met minstens 2 soortvakken en één juiste, C met precies 4 instrumenten en 4 fragmenten die samen een permutatie vormen.
 
 Regels die in de domeinlaag horen:
 
 - Bij **type A** bevatten de spelersprops geen audiobestand of pad; alleen de hostroute mag de audio streamen (DEC-012).
+- Bij **type B** zijn de opties de soortvakken en is het instrument zelf geen `PuzzleOption`; de placeholder zet de instrumentnaam in `question`, echte content kan `image_path` gebruiken. Het antwoord is één `option_id`, net als bij A.
 - Bij **type C** spelen spelers de vier fragmenten zelf af; die audio is bewust wel via het spelersscherm bereikbaar.
 - Een poging wordt altijd server-side beoordeeld; het juiste antwoord gaat niet mee naar de client vóór de onthulling.
 - De **hostsleutel** (`Session.host_token_hash`) is een onraadbare waarde; de database bewaart een hash, de browser van de host het origineel in een `HttpOnly`-cookie. De sleutel staat nooit in props, URL's of spelersroutes (DEC-013).

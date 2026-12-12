@@ -61,6 +61,6 @@ De verdeling zelf staat in [DEC-002](besluiten/DEC-002-hybride-spelvorm.md). Ver
 | --- | --- | --- |
 | Projectplan | Leidend (spelvorm, schermen) | 1.4 |
 | Functioneel ontwerp | Gedeeltelijk leidend (§5, contentmodel) | 1.5 |
-| Technisch ontwerp | In opbouw | 0.9 |
+| Technisch ontwerp | In opbouw | 0.10 |
 | Specs | 6 vastgesteld (001–006), 1 vervallen (007), 1 uitgesteld (010) | 0.7 |
 | Besluiten | 13 besloten (DEC-002 t/m 014), 1 afgewezen (DEC-001) | 0.9 |

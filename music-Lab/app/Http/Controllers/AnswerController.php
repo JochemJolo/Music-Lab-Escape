@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\AnswerNotAllowedException;
+use App\Exceptions\InvalidAnswerException;
 use App\Http\Requests\SubmitAnswerRequest;
 use App\Services\ParticipationService;
 use App\Services\PuzzleAnswerService;
@@ -26,13 +27,14 @@ class AnswerController extends Controller
         $puzzle = $player->session->currentPuzzle;
 
         try {
-            $answers->submit($player, $puzzle, $request->integer('answer.option_id'));
-        } catch (AnswerNotAllowedException $exception) {
+            $answers->submit($player, $puzzle, $request->array('answer'));
+        } catch (AnswerNotAllowedException|InvalidAnswerException $exception) {
             throw ValidationException::withMessages([
                 'answer' => $exception->getMessage(),
             ]);
         }
 
+        // De uitslag volgt pas bij de onthulling (SPEC-003 AC-5).
         return redirect()->route('play.wait');
     }
 }

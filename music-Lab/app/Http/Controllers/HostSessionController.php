@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PuzzleType;
 use App\Enums\SessionPhase;
 use App\Enums\SessionStatus;
 use App\Exceptions\GameNotStartableException;
@@ -10,6 +11,7 @@ use App\Models\Attempt;
 use App\Models\GameSession;
 use App\Models\Player;
 use App\Models\PuzzleSet;
+use App\Services\AnswerSummaryService;
 use App\Services\GameFlowService;
 use App\Services\HostSessionService;
 use App\Services\PuzzleAudioService;
@@ -48,14 +50,17 @@ class HostSessionController extends Controller
             ->withCookie($hosts->cookie($token));
     }
 
-    public function show(GameSession $session, PuzzleAudioService $audio): Response
-    {
+    public function show(
+        GameSession $session,
+        PuzzleAudioService $audio,
+        AnswerSummaryService $summary,
+    ): Response {
         // Ook de leerkracht ziet na de laatste puzzel hetzelfde eindscherm.
         if ($session->status === SessionStatus::Finished) {
             return Inertia::render('finished');
         }
 
-        $session->load(['puzzleSet', 'currentPuzzle.options']);
+        $session->load(['puzzleSet', 'currentPuzzle.options', 'currentPuzzle.fragments.correctOption']);
 
         $players = $session->activePlayers()
             ->orderBy('joined_at')
@@ -83,9 +88,16 @@ class HostSessionController extends Controller
         $correctCount = $attempts->where('is_correct', true)->count();
 
         // Het juiste antwoord gaat pas mee in de onthulling (SPEC-004 AC-4).
-        $correctAnswer = $isRevealed
-            ? $session->currentPuzzle?->options->firstWhere('is_correct', true)?->label
-            : null;
+        $correctAnswer = null;
+        $correctPairs = null;
+
+        if ($isRevealed && $session->currentPuzzle !== null) {
+            if ($session->currentPuzzle->type === PuzzleType::C) {
+                $correctPairs = $summary->correctPairs($session->currentPuzzle);
+            } else {
+                $correctAnswer = $summary->correctLabel($session->currentPuzzle);
+            }
+        }
 
         return Inertia::render('host/show', [
             'session' => [
@@ -104,6 +116,7 @@ class HostSessionController extends Controller
                     'question' => $session->currentPuzzle->question,
                 ],
                 'correctAnswer' => $correctAnswer,
+                'correctPairs' => $correctPairs,
                 'statistics' => $isRevealed && $session->currentPuzzle !== null ? [
                     'correct' => $correctCount,
                     'active' => $activeCount,

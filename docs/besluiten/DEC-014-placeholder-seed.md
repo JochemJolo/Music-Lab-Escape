@@ -30,7 +30,12 @@ DEC-011 legt vast dat de eerste versie met een **vaste, meegeleverde puzzelset**
 - De placeholder staat niet in `public/`; type A-audio blijft host-only (DEC-012).
 - Zodra de echte seed-set bestaat, vervalt deze tijdelijke inhoud zonder dat daar een nieuw besluit voor nodig is.
 
+## Aanvulling 2026-12-12 (SPEC-002)
+
+Met de bouw van type B en C is dezelfde placeholder-set uitgebreid met één B-puzzel (drie soortvakken) en één C-puzzel (vier instrumenten en vier fragmenten). Alle C-fragmenten gebruiken voorlopig `placeholder-tone.wav`. De inhoud blijft tijdelijk en wordt op dezelfde manier vervangen; dit is geen nieuw inhoudelijk ontwerp.
+
 ## Bewijs
 
 - `music-Lab/database/seeders/PuzzleSeeder.php`
 - `music-Lab/tests/Feature/HostSessionTest.php` (seed- en audiotests)
+- `music-Lab/tests/Feature/TypeBTest.php` en `music-Lab/tests/Feature/TypeCTest.php`

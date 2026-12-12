@@ -4,11 +4,17 @@ import { Button } from '@/components/ui/button';
 
 type WaitStatus = 'waiting' | 'playing';
 
+type AnswerPair = {
+    position: number;
+    instrument: string;
+};
+
 type Props = {
     playerName: string;
     sessionCode: string;
     status: WaitStatus;
     chosenAnswer: string | null;
+    chosenPairs: AnswerPair[] | null;
 };
 
 export default function Wait({
@@ -16,7 +22,10 @@ export default function Wait({
     sessionCode,
     status,
     chosenAnswer,
+    chosenPairs,
 }: Props) {
+    const hasPairs = chosenPairs !== null && chosenPairs.length > 0;
+
     return (
         <>
             <Head title="Wachten" />
@@ -41,7 +50,36 @@ export default function Wait({
 
                         {status === 'playing' ? (
                             <>
-                                {chosenAnswer !== null ? (
+                                {hasPairs ? (
+                                    <>
+                                        <p className="text-2xl font-semibold">
+                                            Je antwoord is opgeslagen.
+                                        </p>
+                                        <p className="text-xl">
+                                            Jouw koppelingen:
+                                        </p>
+                                        <ul className="mx-auto w-fit space-y-1 text-left text-xl">
+                                            {chosenPairs?.map((pair) => (
+                                                <li key={pair.position}>
+                                                    Fragment {pair.position}:{' '}
+                                                    <span className="font-semibold">
+                                                        {pair.instrument}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        <div className="flex flex-col items-center gap-2">
+                                            <LoaderCircle
+                                                className="size-10 animate-spin"
+                                                aria-hidden="true"
+                                            />
+                                            <p className="text-xl">
+                                                Wacht tot de leerkracht verder
+                                                gaat.
+                                            </p>
+                                        </div>
+                                    </>
+                                ) : chosenAnswer !== null ? (
                                     <>
                                         <p className="text-2xl font-semibold">
                                             Je antwoord is opgeslagen.

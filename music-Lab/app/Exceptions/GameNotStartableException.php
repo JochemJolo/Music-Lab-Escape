@@ -20,4 +20,9 @@ class GameNotStartableException extends RuntimeException
     {
         return new self('Deze puzzelset heeft nog geen puzzels. Kies een andere set.');
     }
+
+    public static function invalidPuzzle(): self
+    {
+        return new self('Deze puzzelset heeft een puzzel met ongeldige gegevens. Kies een andere set.');
+    }
 }

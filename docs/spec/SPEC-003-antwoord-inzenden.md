@@ -51,8 +51,9 @@ De speler stuurt precies één antwoord in voor de puzzel van dit moment en ziet
 - Het wachtscherm `resources/js/pages/play/wait.tsx` (SCR-10) toont het gekozen antwoord en een laadindicator, nooit `is_correct` (AC-5, AC-6).
 - Herladen van `/play` na een poging brengt de speler terug naar het wachtscherm (AC-7).
 - De onthulling en de klasstatistiek zijn met SPEC-004 gebouwd: in `revealed` toont `GET /play` het scherm `play/reveal` met het juiste antwoord en, indien aanwezig, de eigen poging.
-- Tests: `tests/Feature/PlayPuzzleTest.php` en `tests/Feature/RevealTest.php`. De payloads voor type B en C volgen met die schermen; de validatie is nu toegespitst op type A.
+- Sinds 2026-12-12 zijn ook de payloads voor type B en C gedekt: B stuurt `{ option_id }`, C stuurt vier `fragment_id` → `option_id`-paren. `SubmitAnswerRequest` controleert de structuur; `PuzzleAnswerService` controleert of de paren bij de huidige puzzel passen en of elk fragment en instrument maar één keer voorkomt. Een onvolledig of dubbel paar wordt met een Nederlandse melding geweigerd (AC-8).
+- Tests: `tests/Feature/PlayPuzzleTest.php`, `tests/Feature/TypeBTest.php`, `tests/Feature/TypeCTest.php` en `tests/Feature/RevealTest.php`.
 
 ## Open punten
 
-De validatie van de antwoordpayload voor type B en C volgt met die puzzelschermen (SPEC-002). Voor type A staat het antwoord direct vast; wijzigen vóór de onthulling is bewust niet toegestaan.
+Geen. Voor type A staat het antwoord direct vast; wijzigen vóór de onthulling is bewust niet toegestaan. B en C hebben een expliciete **Klaar**-knop (DEC-009).
