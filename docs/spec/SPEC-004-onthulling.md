@@ -52,10 +52,11 @@ Zodra iedereen heeft geantwoord (of de leerkracht forceert), ziet de klas de ont
 - `GameFlowService` bezit alle fase-overgangen. `reveal()` is een voorwaardelijke update (`status = playing` én `phase = question`) en dus idempotent; `revealIfComplete()` telt de actieve spelers en hun pogingen en onthult zodra iedereen heeft geantwoord. `next()` neemt een rijlock en zet de sessie naar de volgende puzzel of, na de laatste, naar `finished`.
 - `PuzzleAnswerService` doet de inzending en de volledigheidcheck in één transactie met een rijlock op de sessie. Twee laatste inzendingen leveren daardoor precies één overgang op; een inzending die na de overgang binnenkomt, wordt geweigerd (AC-1, AC-2, AC-8).
 - `GET /play` toont in `revealed` het scherm `resources/js/pages/play/reveal.tsx` (SCR-11/12): de eigen keuze, goed of fout en het juiste antwoord. Wie niet antwoordde, ziet "Je hebt niet geantwoord." zonder eigen resultaat (AC-3, AC-7, AC-10).
+- Sinds 2026-12-12 tonen het spelersscherm en het hostscherm bij type C de vier juiste koppelingen (`correctPairs`) en, op het spelersscherm, de eigen koppelingen (`chosenPairs`) in plaats van één label. De beoordeling en de klasstatistiek blijven gelijk.
 - `HostSessionController@show` geeft `correctAnswer` en `statistics` pas in `revealed`. De statistiek telt alleen actieve spelers en niet-beantwoord telt als niet goed; `canForce` is alleen waar in `question` zolang niet iedereen heeft geantwoord (AC-4, AC-5, AC-6).
 - De hostroutes `POST /host/sessions/{session}/reveal` (**Doorgaan**) en `POST /host/sessions/{session}/next` (**Volgende**) zijn gebouwd; `HostPlayerController` herhaalt na het verwijderen van een speler de volledigheidcheck (DEC-010).
 - `next()` op de laatste puzzel zet de sessie op `finished`; het eindscherm zelf is SPEC-005.
-- Tests: `tests/Feature/RevealTest.php`. De antwoordtests in `PlayPuzzleTest` gebruiken nu twee spelers, zodat de vraagfase open blijft tot de laatste poging.
+- Tests: `tests/Feature/RevealTest.php` en `tests/Feature/TypeCTest.php`. De antwoordtests in `PlayPuzzleTest` gebruiken nu twee spelers, zodat de vraagfase open blijft tot de laatste poging.
 
 ## Open punten
 

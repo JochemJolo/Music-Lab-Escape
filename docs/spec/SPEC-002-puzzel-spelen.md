@@ -84,9 +84,16 @@ De speler lost de puzzel van dit moment op met een aanwijsbare interactie: klikk
 - Hostaudio en de 403 voor spelers waren al gedekt in SPEC-006; de audiotests staan in `HostSessionTest` (AC-8).
 - Tests: `tests/Feature/PlayPuzzleTest.php` en `tests/Feature/RevealTest.php`.
 
-### Type B en C
+### Type B en C (2026-12-12)
 
-- Nog niet gebouwd. `PuzzleController` toont voor een B/C-puzzel een korte melding in plaats van een half werkend scherm; `PuzzleAnswerService` weigert die typen expliciet. De acceptatiecriteria AC-9 t/m AC-17 blijven open.
+- **Type B:** de opties zijn de soortvakken (één met `is_correct`); in de placeholder staat de instrumentnaam in `question`. `play/puzzle.tsx` toont een sleepbaar instrumentblok en grote vakken. Tikken of slepen kiest één vak; **Klaar** verstuurt `{ option_id }`. Zonder gekozen vak is **Klaar** uitgeschakeld (AC-9, AC-10, AC-11).
+- **Type C:** vier instrumenten (`PuzzleOption`) en vier fragmenten (`PuzzleFragment`). De speler kiest een fragment en dan een instrument, of sleept; elk fragment en elk instrument kan maar één keer. **Klaar** kan pas als alle vier zijn geplaatst en verstuurt `{ pairs: [{fragment_id, option_id}, …] }` (AC-12 t/m AC-15).
+- `PuzzleAnswerService` beoordeelt per type. Type C is alleen goed bij 4 van 4; omdat de koppelingen een permutatie zijn, is een fout altijd minimaal twee paren fout. Er is geen deelscore (AC-16).
+- `GET /play/fragments/{fragment}/audio` streamt alleen een fragment van de huidige type C-puzzel, voor een deelnemende speler in de vraagfase. Type A-audio blijft host-only (DEC-012).
+- Het wachtscherm en de onthulling tonen bij C de vier koppelingen (`chosenPairs` en `correctPairs`); bij A en B blijft dat het gekozen respectievelijk juiste label.
+- `HostSessionService::start` controleert de hele set en weigert onvolledige puzzeldata (bijvoorbeeld C met drie fragmenten) met een Nederlandse melding.
+- De placeholder-seed (DEC-014) is uitgebreid met een B- en een C-puzzel. Alle C-fragmenten gebruiken voorlopig hetzelfde testgeluid en er zijn nog geen instrumentafbeeldingen; dat is een inhoudelijk gat, geen open besluit.
+- Tests: `tests/Feature/TypeBTest.php`, `tests/Feature/TypeCTest.php` en de startvalidatie in `HostSessionTest`.
 
 ## Open punten
 
