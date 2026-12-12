@@ -2,10 +2,16 @@ import { Head, router } from '@inertiajs/react';
 import { CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+type AnswerPair = {
+    position: number;
+    instrument: string;
+};
+
 type Puzzle = {
     type: 'A' | 'B' | 'C';
     question: string;
     correctAnswer: string | null;
+    correctPairs: AnswerPair[] | null;
 };
 
 type Props = {
@@ -13,6 +19,7 @@ type Props = {
     sessionCode: string;
     puzzle: Puzzle;
     chosenAnswer: string | null;
+    chosenPairs: AnswerPair[] | null;
     isCorrect: boolean | null;
 };
 
@@ -21,10 +28,13 @@ export default function Reveal({
     sessionCode,
     puzzle,
     chosenAnswer,
+    chosenPairs,
     isCorrect,
 }: Props) {
     const correct = isCorrect === true;
     const wrong = isCorrect === false;
+    const hasCorrectPairs =
+        puzzle.correctPairs !== null && puzzle.correctPairs.length > 0;
 
     return (
         <>
@@ -75,15 +85,45 @@ export default function Reveal({
                             </h1>
                         </div>
 
-                        <p className="text-2xl">
-                            Het juiste antwoord is{' '}
-                            <span className="font-bold">
-                                {puzzle.correctAnswer ?? 'onbekend'}
-                            </span>
-                            .
-                        </p>
+                        {hasCorrectPairs ? (
+                            <div className="space-y-2">
+                                <p className="text-2xl">Het juiste antwoord:</p>
+                                <ul className="mx-auto w-fit space-y-1 text-left text-xl">
+                                    {puzzle.correctPairs?.map((pair) => (
+                                        <li key={pair.position}>
+                                            Fragment {pair.position}:{' '}
+                                            <span className="font-bold">
+                                                {pair.instrument}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ) : (
+                            <p className="text-2xl">
+                                Het juiste antwoord is{' '}
+                                <span className="font-bold">
+                                    {puzzle.correctAnswer ?? 'onbekend'}
+                                </span>
+                                .
+                            </p>
+                        )}
 
-                        {chosenAnswer !== null ? (
+                        {chosenPairs !== null && chosenPairs.length > 0 ? (
+                            <div className="space-y-2">
+                                <p className="text-xl">Jij koos:</p>
+                                <ul className="mx-auto w-fit space-y-1 text-left text-lg">
+                                    {chosenPairs.map((pair) => (
+                                        <li key={pair.position}>
+                                            Fragment {pair.position}:{' '}
+                                            <span className="font-semibold">
+                                                {pair.instrument}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ) : chosenAnswer !== null ? (
                             <p className="text-xl">
                                 Jij koos{' '}
                                 <span className="font-semibold">

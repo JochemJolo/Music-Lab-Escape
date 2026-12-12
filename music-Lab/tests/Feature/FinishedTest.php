@@ -185,7 +185,7 @@ class FinishedTest extends TestCase
         app(PuzzleAnswerService::class)->submit(
             $this->player,
             $this->puzzle,
-            $this->correctOption->id,
+            ['option_id' => $this->correctOption->id],
         );
 
         $this->assertSame(SessionPhase::Revealed, $this->session->refresh()->phase);

@@ -5,6 +5,7 @@ use App\Http\Controllers\HostPlayerController;
 use App\Http\Controllers\HostPuzzleAudioController;
 use App\Http\Controllers\HostSessionController;
 use App\Http\Controllers\JoinController;
+use App\Http\Controllers\PlayerFragmentAudioController;
 use App\Http\Controllers\PuzzleController;
 use App\Http\Controllers\ResultController;
 use App\Http\Controllers\WaitingRoomController;
@@ -26,6 +27,11 @@ Route::get('play', [PuzzleController::class, 'show'])->name('play.show');
 Route::post('play/answer', [AnswerController::class, 'store'])
     ->middleware('throttle:answers')
     ->name('play.answer');
+
+// Alleen de fragmenten van de huidige type C-puzzel, voor de speler zelf
+// (DEC-012). Type A-audio blijft via de hostroute lopen.
+Route::get('play/fragments/{fragment}/audio', [PlayerFragmentAudioController::class, 'show'])
+    ->name('play.fragments.audio');
 
 Route::get('play/result', [ResultController::class, 'show'])->name('play.result');
 

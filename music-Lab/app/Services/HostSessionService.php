@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\PuzzleType;
 use App\Enums\SessionPhase;
 use App\Enums\SessionStatus;
 use App\Exceptions\GameNotStartableException;
 use App\Models\GameSession;
 use App\Models\Player;
+use App\Models\Puzzle;
 use App\Models\PuzzleSet;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
@@ -113,6 +115,12 @@ class HostSessionService
             throw GameNotStartableException::withoutPlayers();
         }
 
+        // Een puzzel met ongeldige data (bijv. C met drie paren) mag de klas
+        // nooit halverwege laten vastlopen; de start wordt geweigerd.
+        if ($this->hasInvalidPuzzle($session)) {
+            throw GameNotStartableException::invalidPuzzle();
+        }
+
         // Eén atomaire update: een dubbelklik kan de sessie niet twee keer starten.
         $updated = GameSession::query()
             ->whereKey($session->id)
@@ -130,6 +138,67 @@ class HostSessionService
         }
 
         $session->refresh();
+    }
+
+    /**
+     * Controleert de hele set, zodat een latere puzzel de klas niet halverwege
+     * laat vastlopen.
+     */
+    private function hasInvalidPuzzle(GameSession $session): bool
+    {
+        $puzzleSet = $session->puzzleSet;
+
+        if ($puzzleSet === null) {
+            return false;
+        }
+
+        return $puzzleSet->puzzles()
+            ->with(['options', 'fragments'])
+            ->get()
+            ->contains(fn (Puzzle $puzzle): bool => ! $this->isValidPuzzle($puzzle));
+    }
+
+    private function isValidPuzzle(Puzzle $puzzle): bool
+    {
+        $options = $puzzle->options;
+        $correctOptions = $options->where('is_correct', true)->count();
+
+        return match ($puzzle->type) {
+            PuzzleType::A => $options->count() >= 2 && $options->count() <= 4 && $correctOptions === 1,
+            PuzzleType::B => $options->count() >= 2 && $correctOptions === 1,
+            PuzzleType::C => $this->isValidPairsPuzzle($puzzle),
+        };
+    }
+
+    /**
+     * Type C: precies vier instrumenten en vier fragmenten, elk fragment aan
+     * precies één instrument (DEC-007).
+     */
+    private function isValidPairsPuzzle(Puzzle $puzzle): bool
+    {
+        $options = $puzzle->options;
+        $fragments = $puzzle->fragments;
+
+        if ($options->count() !== 4 || $fragments->count() !== 4) {
+            return false;
+        }
+
+        $optionIds = $options->pluck('id')->all();
+        $correctIds = [];
+
+        foreach ($fragments as $fragment) {
+            if ($fragment->audio_path === '') {
+                return false;
+            }
+
+            if (! in_array($fragment->correct_option_id, $optionIds, true)) {
+                return false;
+            }
+
+            $correctIds[] = $fragment->correct_option_id;
+        }
+
+        return count(array_unique($correctIds)) === $fragments->count();
     }
 
     /**

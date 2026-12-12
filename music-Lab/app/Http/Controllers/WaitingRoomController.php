@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PuzzleType;
 use App\Enums\SessionPhase;
 use App\Enums\SessionStatus;
 use App\Models\Attempt;
-use App\Models\PuzzleOption;
+use App\Models\Puzzle;
+use App\Services\AnswerSummaryService;
 use App\Services\ParticipationService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -13,8 +15,10 @@ use Inertia\Response;
 
 class WaitingRoomController extends Controller
 {
-    public function show(ParticipationService $participation): Response|RedirectResponse
-    {
+    public function show(
+        ParticipationService $participation,
+        AnswerSummaryService $summary,
+    ): Response|RedirectResponse {
         $player = $participation->current();
 
         if ($player === null) {
@@ -48,7 +52,7 @@ class WaitingRoomController extends Controller
                 'playerName' => $player->name,
                 'sessionCode' => $session->code,
                 'status' => $session->status->value,
-                'chosenAnswer' => $this->chosenAnswer($attempt),
+                ...$this->chosenAnswer($attempt, $puzzle, $summary),
             ]);
         }
 
@@ -57,25 +61,35 @@ class WaitingRoomController extends Controller
             'sessionCode' => $session->code,
             'status' => $session->status->value,
             'chosenAnswer' => null,
+            'chosenPairs' => null,
         ]);
     }
 
     /**
-     * Het label van het gekozen antwoord. Nooit `is_correct`: de speler ziet
-     * de uitslag pas bij de onthulling (SPEC-003 AC-5).
+     * Wat de speler zelf koos. Nooit `is_correct`: de uitslag komt pas bij
+     * de onthulling (SPEC-003 AC-5).
+     *
+     * @return array{chosenAnswer: string|null, chosenPairs: list<array{position: int, instrument: string}>|null}
      */
-    private function chosenAnswer(?Attempt $attempt): ?string
-    {
-        if ($attempt === null) {
-            return null;
+    private function chosenAnswer(
+        ?Attempt $attempt,
+        ?Puzzle $puzzle,
+        AnswerSummaryService $summary,
+    ): array {
+        if ($attempt === null || $puzzle === null) {
+            return ['chosenAnswer' => null, 'chosenPairs' => null];
         }
 
-        $optionId = $attempt->answer['option_id'] ?? null;
-
-        if (! is_int($optionId)) {
-            return null;
+        if ($puzzle->type === PuzzleType::C) {
+            return [
+                'chosenAnswer' => null,
+                'chosenPairs' => $summary->chosenPairs($attempt, $puzzle),
+            ];
         }
 
-        return PuzzleOption::query()->whereKey($optionId)->value('label');
+        return [
+            'chosenAnswer' => $summary->chosenLabel($attempt, $puzzle),
+            'chosenPairs' => null,
+        ];
     }
 }

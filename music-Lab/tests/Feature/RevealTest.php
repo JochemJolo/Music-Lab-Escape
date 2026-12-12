@@ -427,7 +427,7 @@ class RevealTest extends TestCase
         app(PuzzleAnswerService::class)->submit(
             $player,
             $player->session->currentPuzzle,
-            $option->id,
+            ['option_id' => $option->id],
         );
     }
 

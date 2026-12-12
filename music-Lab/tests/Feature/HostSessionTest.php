@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Enums\PuzzleType;
 use App\Enums\SessionPhase;
 use App\Enums\SessionStatus;
 use App\Models\GameSession;
 use App\Models\Player;
 use App\Models\Puzzle;
+use App\Models\PuzzleOption;
 use App\Models\PuzzleSet;
 use App\Services\HostSessionService;
 use App\Services\ParticipationService;
@@ -132,8 +134,8 @@ class HostSessionTest extends TestCase
     public function test_game_starts_with_the_first_puzzle_and_only_once(): void
     {
         $puzzleSet = PuzzleSet::factory()->create();
-        $first = Puzzle::factory()->create(['puzzle_set_id' => $puzzleSet->id, 'position' => 1]);
-        Puzzle::factory()->create(['puzzle_set_id' => $puzzleSet->id, 'position' => 2]);
+        $first = $this->typeAPuzzle($puzzleSet, position: 1);
+        $this->typeAPuzzle($puzzleSet, position: 2);
         $session = $this->hostSession($puzzleSet);
         $this->addPlayer($session);
 
@@ -229,7 +231,7 @@ class HostSessionTest extends TestCase
     public function test_host_can_remove_a_player_during_the_game(): void
     {
         $puzzleSet = PuzzleSet::factory()->create();
-        Puzzle::factory()->create(['puzzle_set_id' => $puzzleSet->id]);
+        $this->typeAPuzzle($puzzleSet);
         $session = $this->hostSession($puzzleSet);
         $player = $this->addPlayer($session);
 
@@ -258,7 +260,7 @@ class HostSessionTest extends TestCase
     public function test_player_cannot_join_after_the_host_started_the_game(): void
     {
         $puzzleSet = PuzzleSet::factory()->create();
-        Puzzle::factory()->create(['puzzle_set_id' => $puzzleSet->id]);
+        $this->typeAPuzzle($puzzleSet);
         $session = $this->hostSession($puzzleSet);
         $this->addPlayer($session);
 
@@ -279,9 +281,7 @@ class HostSessionTest extends TestCase
     public function test_type_a_audio_is_playable_by_the_host_only(): void
     {
         $puzzleSet = PuzzleSet::factory()->create();
-        Puzzle::factory()
-            ->withAudio('placeholder-tone.wav')
-            ->create(['puzzle_set_id' => $puzzleSet->id]);
+        $this->typeAPuzzle($puzzleSet, withAudio: true);
         $session = $this->hostSession($puzzleSet);
         $this->addPlayer($session);
 
@@ -303,7 +303,7 @@ class HostSessionTest extends TestCase
     public function test_audio_is_not_available_for_a_puzzle_without_audio(): void
     {
         $puzzleSet = PuzzleSet::factory()->create();
-        Puzzle::factory()->create(['puzzle_set_id' => $puzzleSet->id]);
+        $this->typeAPuzzle($puzzleSet);
         $session = $this->hostSession($puzzleSet);
         $this->addPlayer($session);
 
@@ -319,7 +319,7 @@ class HostSessionTest extends TestCase
         $this->seed(PuzzleSeeder::class);
 
         $this->assertDatabaseCount('puzzle_sets', 1);
-        $this->assertDatabaseCount('puzzles', 1);
+        $this->assertDatabaseCount('puzzles', 3);
 
         $puzzleSet = PuzzleSet::query()->sole();
 
@@ -328,7 +328,7 @@ class HostSessionTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->has('puzzleSets', 1)
                 ->where('puzzleSets.0.id', $puzzleSet->id)
-                ->where('puzzleSets.0.puzzleCount', 1));
+                ->where('puzzleSets.0.puzzleCount', 3));
 
         $this->post(route('host.sessions.store'), [
             'puzzle_set_id' => $puzzleSet->id,
@@ -379,6 +379,83 @@ class HostSessionTest extends TestCase
         $this->get(route('host.sessions.show', $session))->assertOk();
 
         $this->assertDatabaseCount('game_sessions', 1);
+    }
+
+    public function test_the_seeded_set_has_all_three_types_and_can_start(): void
+    {
+        $this->seed(PuzzleSeeder::class);
+
+        $puzzleSet = PuzzleSet::query()->sole();
+
+        $this->assertSame(
+            [PuzzleType::A, PuzzleType::B, PuzzleType::C],
+            $puzzleSet->puzzles()->orderBy('position')->pluck('type')->all(),
+        );
+
+        $third = $puzzleSet->puzzles()->where('position', 3)->sole();
+        $this->assertSame(4, $third->fragments()->count());
+
+        $session = $this->hostSession($puzzleSet);
+        $this->addPlayer($session);
+
+        $this->asHost()
+            ->post(route('host.sessions.start', $session))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(SessionStatus::Playing, $session->refresh()->status);
+    }
+
+    public function test_game_cannot_start_with_invalid_puzzle_data(): void
+    {
+        $puzzleSet = PuzzleSet::factory()->create();
+        $puzzle = Puzzle::factory()->create([
+            'puzzle_set_id' => $puzzleSet->id,
+            'type' => PuzzleType::B,
+            'position' => 1,
+        ]);
+
+        // Een B-puzzel met één soortvak is geen geldige puzzel.
+        PuzzleOption::factory()->correct()->create([
+            'puzzle_id' => $puzzle->id,
+            'position' => 1,
+        ]);
+
+        $session = $this->hostSession($puzzleSet);
+        $this->addPlayer($session);
+
+        $this->asHost()
+            ->post(route('host.sessions.start', $session))
+            ->assertSessionHasErrors([
+                'start' => 'Deze puzzelset heeft een puzzel met ongeldige gegevens. Kies een andere set.',
+            ]);
+
+        $this->assertSame(SessionStatus::Waiting, $session->refresh()->status);
+    }
+
+    private function typeAPuzzle(
+        PuzzleSet $puzzleSet,
+        int $position = 1,
+        bool $withAudio = false,
+    ): Puzzle {
+        $puzzle = Puzzle::factory()->create([
+            'puzzle_set_id' => $puzzleSet->id,
+            'type' => PuzzleType::A,
+            'position' => $position,
+            'audio_path' => $withAudio ? 'placeholder-tone.wav' : null,
+        ]);
+
+        PuzzleOption::factory()->correct()->create([
+            'puzzle_id' => $puzzle->id,
+            'label' => 'Trompet',
+            'position' => 1,
+        ]);
+        PuzzleOption::factory()->create([
+            'puzzle_id' => $puzzle->id,
+            'label' => 'Viool',
+            'position' => 2,
+        ]);
+
+        return $puzzle;
     }
 
     private function hostSession(PuzzleSet $puzzleSet): GameSession

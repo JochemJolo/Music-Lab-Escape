@@ -18,6 +18,11 @@ type Statistics = {
     unanswered: number;
 };
 
+type AnswerPair = {
+    position: number;
+    instrument: string;
+};
+
 type HostSession = {
     id: number;
     code: string;
@@ -32,6 +37,7 @@ type HostSession = {
         question: string;
     } | null;
     correctAnswer: string | null;
+    correctPairs: AnswerPair[] | null;
     statistics: Statistics | null;
     audioUrl: string | null;
 };
@@ -237,9 +243,27 @@ export default function HostShow({
                                     <p className="text-xl">
                                         Het juiste antwoord
                                     </p>
-                                    <p className="text-4xl font-bold">
-                                        {session.correctAnswer ?? 'onbekend'}
-                                    </p>
+                                    {session.correctPairs !== null &&
+                                    session.correctPairs.length > 0 ? (
+                                        <ul className="mx-auto mt-2 w-fit space-y-1 text-left text-2xl">
+                                            {session.correctPairs.map(
+                                                (pair) => (
+                                                    <li key={pair.position}>
+                                                        Fragment {pair.position}
+                                                        :{' '}
+                                                        <span className="font-bold">
+                                                            {pair.instrument}
+                                                        </span>
+                                                    </li>
+                                                ),
+                                            )}
+                                        </ul>
+                                    ) : (
+                                        <p className="text-4xl font-bold">
+                                            {session.correctAnswer ??
+                                                'onbekend'}
+                                        </p>
+                                    )}
                                 </div>
 
                                 {session.statistics ? (

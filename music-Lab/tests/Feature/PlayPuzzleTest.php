@@ -204,7 +204,7 @@ class PlayPuzzleTest extends TestCase
         app(PuzzleAnswerService::class)->submit(
             $this->player,
             $otherPuzzle,
-            $this->correctOption->id,
+            ['option_id' => $this->correctOption->id],
         );
     }
 
