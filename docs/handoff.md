@@ -66,6 +66,7 @@ Gebouwd:
 10. **SPEC-004 gebouwd:** `GameFlowService` regelt de overgangen. Na de laatste actieve speler (of **Doorgaan**) gaat de sessie naar `revealed`; spelers zien dan hun eigen keuze, goed of fout en het juiste antwoord op SCR-11/12. De host ziet het juiste antwoord en de klasstatistiek op SCR-17 en start met **Volgende** de volgende puzzel. Verwijderen van de laatste niet-beantwoorde speler triggert de onthulling ook (DEC-010).
 11. **SPEC-005 gebouwd:** **Volgende** na de laatste puzzel zet de sessie op `finished`. Spelers en leerkracht zien dan hetzelfde minimale scherm `finished` met alleen **"EINDE"**; `/play`, `/play/wait` en het hostscherm sturen daarheen. Antwoorden en een nieuwe start worden geweigerd.
 12. **SPEC-002 (type B en C) gebouwd:** B toont een instrument en soortvakken; tikken of slepen kiest er één en **Klaar** verstuurt. C toont vier fragmenten met eigen afspeelknoppen en vier instrumenten; **Klaar** kan pas bij vier koppelingen. De server beoordeelt C alleen goed bij 4 van 4, weigert onvolledige of dubbele paren en weigert de start van een set met onvolledige puzzeldata. De placeholder-seed heeft nu een A-, B- en C-puzzel.
+13. **Laravel-branding verwijderd (2026-12-15):** het eindscherm `finished` gebruikt geen `AppLayout` meer, dus geen sidebar, logo of starterkit-links; het toont alleen **"EINDE"**. De appnaam staat op `Music Lab` en de favicons zijn vervangen door een neutraal muziekicoon.
 
 ## 5. Wat **niet** is gedaan
 
