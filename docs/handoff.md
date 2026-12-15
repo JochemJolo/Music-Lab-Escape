@@ -10,6 +10,7 @@
 - **Het speldomein is begonnen:** naast `GameSession` en `Player` bestaan nu `PuzzleSet`, `Puzzle`, `PuzzleOption` en `PuzzleFragment`, met migraties, factories, een seed en feature-tests.
 - Een gast-host kan een sessie maken, de code en spelers zien, een speler verwijderen, het spel starten, het type A-geluid afspelen, geforceerd doorgaan en de volgende puzzel starten. Spelers kunnen joinen, wachten, een puzzel van type A, B of C spelen, precies één antwoord insturen, de onthulling met hun eigen resultaat bekijken en na de laatste puzzel het eindscherm **"EINDE"** zien.
 - De documentatie in `docs/` is de onderhoudbare bron; `Before the start/` is historisch en wordt niet bewerkt.
+- **Lokaal op andere apparaten (sinds 2026-12-15):** `composer dev` luistert op alle netwerkinterfaces (Laravel op poort 8000, Vite op poort 5173 met HMR naar het LAN-IP). Open op tablets of telefoons in hetzelfde netwerk `http://<LAN-IP>:8000`; overschrijf het HMR-adres desnoods met `VITE_DEV_HOST`. Let op: Windows Firewall moet `php.exe` wel toestaan — de Herd-lite-regel blokkeert inkomend verkeer op het Public-profiel.
 
 ## 2. Wat vaststaat
 
