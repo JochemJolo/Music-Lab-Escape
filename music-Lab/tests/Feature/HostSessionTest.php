@@ -12,6 +12,7 @@ use App\Models\PuzzleOption;
 use App\Models\PuzzleSet;
 use App\Services\HostSessionService;
 use App\Services\ParticipationService;
+use App\Services\PuzzleAudioService;
 use Database\Seeders\PuzzleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -403,6 +404,35 @@ class HostSessionTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(SessionStatus::Playing, $session->refresh()->status);
+    }
+
+    public function test_the_seeded_audio_fragments_match_their_instruments(): void
+    {
+        $this->seed(PuzzleSeeder::class);
+
+        $puzzleSet = PuzzleSet::query()->sole();
+        $audio = app(PuzzleAudioService::class);
+
+        $typeA = $puzzleSet->puzzles()->where('position', 1)->sole();
+        $this->assertSame('trompet.mp3', $typeA->audio_path);
+        $this->assertNotNull($audio->pathFor($typeA));
+
+        // De fragmentvolgorde wijkt bewust af van de instrumentvolgorde (AC-17).
+        $expected = [
+            1 => ['audio' => 'drum.mp3', 'instrument' => 'Drum'],
+            2 => ['audio' => 'trompet.mp3', 'instrument' => 'Trompet'],
+            3 => ['audio' => 'viool.mp3', 'instrument' => 'Viool'],
+            4 => ['audio' => 'dwarsfluit.mp3', 'instrument' => 'Dwarsfluit'],
+        ];
+
+        $typeC = $puzzleSet->puzzles()->where('position', 3)->sole();
+        $fragments = $typeC->fragments()->with('correctOption')->orderBy('position')->get();
+
+        foreach ($fragments as $fragment) {
+            $this->assertSame($expected[$fragment->position]['audio'], $fragment->audio_path);
+            $this->assertSame($expected[$fragment->position]['instrument'], $fragment->correctOption->label);
+            $this->assertNotNull($audio->pathForFragment($fragment));
+        }
     }
 
     public function test_game_cannot_start_with_invalid_puzzle_data(): void

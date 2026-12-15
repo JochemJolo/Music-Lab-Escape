@@ -36,7 +36,7 @@ class PuzzleSeeder extends Seeder
             [
                 'type' => PuzzleType::A,
                 'question' => 'Welk instrument hoor je?',
-                'audio_path' => 'placeholder-tone.wav',
+                'audio_path' => 'trompet.mp3',
                 'image_path' => null,
             ],
         );
@@ -89,20 +89,22 @@ class PuzzleSeeder extends Seeder
             4 => ['label' => 'Drum', 'is_correct' => false],
         ]);
 
-        // Placeholder: alle vier fragmenten gebruiken hetzelfde testgeluid.
-        $pairs = [
-            1 => 1,
-            2 => 2,
-            3 => 3,
-            4 => 4,
+        // Vier echte instrumentfragmenten. De fragmentvolgorde wijkt bewust
+        // af van de volgorde van de instrumenten, zodat de volgorde het
+        // antwoord niet verraadt (SPEC-002 AC-17).
+        $fragments = [
+            1 => ['audio' => 'drum.mp3', 'option' => 4],
+            2 => ['audio' => 'trompet.mp3', 'option' => 1],
+            3 => ['audio' => 'viool.mp3', 'option' => 2],
+            4 => ['audio' => 'dwarsfluit.mp3', 'option' => 3],
         ];
 
-        foreach ($pairs as $position => $optionPosition) {
+        foreach ($fragments as $position => $fragment) {
             $puzzle->fragments()->updateOrCreate(
                 ['position' => $position],
                 [
-                    'audio_path' => 'placeholder-tone.wav',
-                    'correct_option_id' => $optionIds[$optionPosition],
+                    'audio_path' => $fragment['audio'],
+                    'correct_option_id' => $optionIds[$fragment['option']],
                 ],
             );
         }
