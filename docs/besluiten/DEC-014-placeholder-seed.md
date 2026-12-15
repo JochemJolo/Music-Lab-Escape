@@ -34,6 +34,10 @@ DEC-011 legt vast dat de eerste versie met een **vaste, meegeleverde puzzelset**
 
 Met de bouw van type B en C is dezelfde placeholder-set uitgebreid met één B-puzzel (drie soortvakken) en één C-puzzel (vier instrumenten en vier fragmenten). Alle C-fragmenten gebruiken voorlopig `placeholder-tone.wav`. De inhoud blijft tijdelijk en wordt op dezelfde manier vervangen; dit is geen nieuw inhoudelijk ontwerp.
 
+## Aanvulling 2026-12-15 (instrumentgeluid)
+
+De eigenaar heeft vier instrumentfragmenten aangeleverd: `trompet.mp3`, `viool.mp3`, `dwarsfluit.mp3` en `drum.mp3`. Type A gebruikt `trompet.mp3` en elk C-fragment heeft nu een eigen geluid dat bij precies één instrument hoort. `placeholder-tone.wav` blijft alleen in gebruik voor factories en tests. De set blijft tijdelijk testmateriaal (DEC-014).
+
 ## Bewijs
 
 - `music-Lab/database/seeders/PuzzleSeeder.php`

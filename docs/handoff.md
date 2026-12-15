@@ -72,7 +72,7 @@ Gebouwd:
 
 - PR [#1](https://github.com/JochemJolo/Music-Lab-Escape/pull/1) is gemerged in `5b2a67a` en de branch `feat/puzzeltype-b-en-c` is daarna verwijderd. SPEC-006 staat in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6`, SPEC-004 in `790fc07`, SPEC-005 in `8b15fe4`, de type B/C-code van SPEC-002 in `25bee76`, de docs in `9f188d4`, de Vite-fix in `05cde74`.
 - De B/C-interactie is gebouwd, maar SCR-08/09 hebben nog geen wireframe en de handmatige controle staat open.
-- Geen echte puzzelinhoud: de seed is een tijdelijke placeholder (DEC-014) met een A-, B- en C-puzzel. Er zijn nog geen instrumentafbeeldingen; het A- en B-scherm tonen daarom tekst. Alle C-fragmenten gebruiken voorlopig hetzelfde testgeluid.
+- De seed is nog steeds tijdelijk (DEC-014), maar bevat nu vier aangeleverde instrumentgeluiden: type A en de C-fragmenten gebruiken `trompet.mp3`, `viool.mp3`, `dwarsfluit.mp3` en `drum.mp3`. Er zijn nog geen instrumentafbeeldingen; het A- en B-scherm tonen daarom tekst.
 - Geen live update van het spelers- of antwoordscherm. Het sessiescherm heeft een knop **"Vernieuwen"**; de keuze polling/broadcasting staat open in T3.
 - T3, T6, T7 en T8 zijn open. T5 en T10 zijn beantwoord.
 
@@ -107,7 +107,7 @@ Wat nog rest is geen nieuwe spelslice: de handmatige controle met een klas, het 
 
 1. **De Vite-aliasmismatch is opgelost en gecommit** in `05cde74`: `package.json` en `package-lock.json` staan nu op `@voidzero-dev/vite-plus-core@8.3.8001`; `npm run build` is groen.
 2. **SPEC-001 is gecommit in `af25458`, SPEC-006 in `cbb4906`, de type A-code van SPEC-002/003 in `f0f9ea6`, SPEC-004 in `790fc07`, SPEC-005 in `8b15fe4` en de type B/C-code van SPEC-002 in `25bee76`.** Die laatste is via PR #1 gemerged in `5b2a67a`; `main` staat gelijk met `origin/main`.
-3. **De seed is een placeholder** (DEC-014): een A-, B- en C-puzzel met een toon en alleen labels. De A- en B-schermen vallen daarom terug op tekst en alle C-fragmenten klinken hetzelfde; echte vragen, afbeeldingen en audio moeten nog worden aangeleverd. De wireframes zijn ook nog niet op A/B/C toegesneden.
+3. **De seed is een placeholder** (DEC-014): een A-, B- en C-puzzel met vier instrumentgeluiden en alleen labels. De A- en B-schermen vallen daarom terug op tekst; echte vragen en afbeeldingen moeten nog worden aangeleverd. De wireframes zijn ook nog niet op A/B/C toegesneden.
 4. **Type B en C hebben geen wireframe en de handmatige controle staat open.** De interactie (tikken en slepen) is gebouwd en getest op de payload, maar de kindvriendelijkheid en de maatvoering op een tablet zijn nog niet in een echte klas gecontroleerd.
 5. **FO §2, §6, §8 en §10 zijn niet leidend** en §2 is vervallen. Gebruik ze niet als bron voor gedrag.
 6. **Naam:** "Music Lab Escape Room" beschrijft het spel niet meer. Hernoemen is een aparte keuze, geen eis.

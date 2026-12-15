@@ -92,7 +92,7 @@ De speler lost de puzzel van dit moment op met een aanwijsbare interactie: klikk
 - `GET /play/fragments/{fragment}/audio` streamt alleen een fragment van de huidige type C-puzzel, voor een deelnemende speler in de vraagfase. Type A-audio blijft host-only (DEC-012).
 - Het wachtscherm en de onthulling tonen bij C de vier koppelingen (`chosenPairs` en `correctPairs`); bij A en B blijft dat het gekozen respectievelijk juiste label.
 - `HostSessionService::start` controleert de hele set en weigert onvolledige puzzeldata (bijvoorbeeld C met drie fragmenten) met een Nederlandse melding.
-- De placeholder-seed (DEC-014) is uitgebreid met een B- en een C-puzzel. Alle C-fragmenten gebruiken voorlopig hetzelfde testgeluid en er zijn nog geen instrumentafbeeldingen; dat is een inhoudelijk gat, geen open besluit.
+- De placeholder-seed (DEC-014) is uitgebreid met een B- en een C-puzzel. Sinds 2026-12-15 gebruiken type A en de vier C-fragmenten de aangeleverde instrumentgeluiden (`trompet.mp3`, `viool.mp3`, `dwarsfluit.mp3`, `drum.mp3`); de fragmentvolgorde wijkt af van de instrumentvolgorde (AC-17). Er zijn nog geen instrumentafbeeldingen; dat is een inhoudelijk gat, geen open besluit.
 - Tests: `tests/Feature/TypeBTest.php`, `tests/Feature/TypeCTest.php` en de startvalidatie in `HostSessionTest`.
 
 ## Open punten
