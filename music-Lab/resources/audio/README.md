@@ -6,12 +6,12 @@ Deze map bevat de mediabestanden uit de **vaste seed-set** (DEC-011). De client 
 
 De tijdelijke testset gebruikt vier instrumentfragmenten:
 
-| Bestand | Puzzel |
-| --- | --- |
-| `trompet.mp3` | Type A (juiste antwoord: Trompet) en fragment van type C |
-| `viool.mp3` | Fragment van type C |
-| `dwarsfluit.mp3` | Fragment van type C |
-| `drum.mp3` | Fragment van type C |
+| Bestand          | Puzzel                                                   |
+| ---------------- | -------------------------------------------------------- |
+| `trompet.mp3`    | Type A (juiste antwoord: Trompet) en fragment van type C |
+| `viool.mp3`      | Fragment van type C                                      |
+| `dwarsfluit.mp3` | Fragment van type C                                      |
+| `drum.mp3`       | Fragment van type C                                      |
 
 De fragmentvolgorde van type C wijkt bewust af van de instrumentvolgorde, zodat de volgorde het antwoord niet verraadt (SPEC-002 AC-17).
 

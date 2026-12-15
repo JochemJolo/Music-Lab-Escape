@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,19 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureRateLimiting();
+        $this->configureDevServer();
+    }
+
+    /**
+     * `composer dev` luistert standaard alleen op 127.0.0.1. Bind op alle
+     * netwerkinterfaces, zodat tablets en telefoons op hetzelfde netwerk de
+     * site kunnen openen (de Vite-server doet hetzelfde in vite.config.ts).
+     */
+    protected function configureDevServer(): void
+    {
+        if (app()->runningInConsole()) {
+            DevCommands::register('php artisan serve --host=0.0.0.0 --port=8000', 'server');
+        }
     }
 
     /**
