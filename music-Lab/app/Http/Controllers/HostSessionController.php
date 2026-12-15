@@ -166,6 +166,8 @@ class HostSessionController extends Controller
     {
         $flow->next($session);
 
-        return back();
+        // Altijd terug naar het sessiescherm (of het eindscherm na de laatste
+        // puzzel), ook als de Referer ontbreekt of verouderd is.
+        return redirect()->route('host.sessions.show', $session);
     }
 }

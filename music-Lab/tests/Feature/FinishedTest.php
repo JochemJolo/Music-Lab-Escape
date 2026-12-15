@@ -192,7 +192,7 @@ class FinishedTest extends TestCase
 
         $this->asHost()
             ->post(route('host.sessions.next', $this->session))
-            ->assertRedirect();
+            ->assertRedirect(route('host.sessions.show', $this->session));
     }
 
     private function actAsPlayer(string $token): void
