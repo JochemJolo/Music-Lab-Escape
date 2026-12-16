@@ -53,7 +53,7 @@ De speler lost de puzzel van dit moment op met een aanwijsbare interactie: klikk
 | AC-13 | Elk fragment kan aan maximaal één instrument worden gekoppeld; een instrument kan maximaal één fragment krijgen. | Feature-test |
 | AC-14 | **Klaar** is pas beschikbaar als alle 4 fragmenten zijn geplaatst. | Feature-test / handmatige controle |
 | AC-15 | Het antwoord bestaat uit 4 `fragment_id` → `option_id`-paren. | Feature-test op de payload |
-| AC-16 | 3 van 4 paren goed is **fout**; alleen 4 van 4 goed is goed. | Unit-test op de beoordeling |
+| AC-16 | Minder dan 4 van 4 paren goed is **fout** (de test gebruikt 2 van 4 goed, twee paren verwisseld); alleen 4 van 4 goed is goed. Bij een permutatie kan 3 van 4 goed niet voorkomen. | Unit-test op de beoordeling |
 | AC-17 | De volgorde van de fragmenten en instrumenten op het scherm verraadt de koppeling niet. | Handmatige controle met een vaste set |
 
 ## Randgevallen
@@ -86,9 +86,9 @@ De speler lost de puzzel van dit moment op met een aanwijsbare interactie: klikk
 
 ### Type B en C (2026-12-12)
 
-- **Type B:** de opties zijn de soortvakken (één met `is_correct`); in de placeholder staat de instrumentnaam in `question`. `play/puzzle.tsx` toont een sleepbaar instrumentblok en grote vakken. Tikken of slepen kiest één vak; **Klaar** verstuurt `{ option_id }`. Zonder gekozen vak is **Klaar** uitgeschakeld (AC-9, AC-10, AC-11).
-- **Type C:** vier instrumenten (`PuzzleOption`) en vier fragmenten (`PuzzleFragment`). De speler kiest een fragment en dan een instrument, of sleept; elk fragment en elk instrument kan maar één keer. **Klaar** kan pas als alle vier zijn geplaatst en verstuurt `{ pairs: [{fragment_id, option_id}, …] }` (AC-12 t/m AC-15).
-- `PuzzleAnswerService` beoordeelt per type. Type C is alleen goed bij 4 van 4; omdat de koppelingen een permutatie zijn, is een fout altijd minimaal twee paren fout. Er is geen deelscore (AC-16).
+- **Type B:** de opties zijn de soortvakken (één met `is_correct`); in de placeholder staat de instrumentnaam in `question`. `play/puzzle.tsx` toont een sleepbaar instrumentblok en grote vakken. Tikken of slepen kiest één vak; **Klaar** verstuurt `{ answer: { option_id } }`. Zonder gekozen vak is **Klaar** uitgeschakeld (AC-9, AC-10, AC-11).
+- **Type C:** vier instrumenten (`PuzzleOption`) en vier fragmenten (`PuzzleFragment`). De speler kiest een fragment en dan een instrument, of sleept; elk fragment en elk instrument kan maar één keer. **Klaar** kan pas als alle vier zijn geplaatst en verstuurt `{ answer: { pairs: [{ fragment_id, option_id }, …] } }` (AC-12 t/m AC-15). De wrapper `answer` hoort bij de request; `Attempt.answer` bewaart daarna alleen `pairs`.
+- `PuzzleAnswerService` beoordeelt per type. Type C is alleen goed bij 4 van 4; omdat de koppelingen een permutatie zijn, is een fout altijd minimaal twee paren fout en kan een 3-van-4-uitkomst niet voorkomen. De test voor AC-16 gebruikt daarom 2 van 4 goed (twee paren verwisseld) als fout voorbeeld; er is geen deelscore.
 - `GET /play/fragments/{fragment}/audio` streamt alleen een fragment van de huidige type C-puzzel, voor een deelnemende speler in de vraagfase. Type A-audio blijft host-only (DEC-012).
 - Het wachtscherm en de onthulling tonen bij C de vier koppelingen (`chosenPairs` en `correctPairs`); bij A en B blijft dat het gekozen respectievelijk juiste label.
 - `HostSessionService::start` controleert de hele set en weigert onvolledige puzzeldata (bijvoorbeeld C met drie fragmenten) met een Nederlandse melding.

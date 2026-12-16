@@ -35,4 +35,4 @@ Het aantal soortvakken bij B en de precieze fragmenten zijn **inhoud**, geen sch
 
 ## Bewijs
 
-DEC-007 + wireframes van SCR-07/08/09 + tests die elk type beoordelen, inclusief 3-van-4-goed bij C.
+DEC-007 + de gebouwde schermen en tests die elk type beoordelen, inclusief een gedeeltelijk juiste set bij C (2 van 4 goed, dus fout; 3 van 4 goed kan bij een permutatie niet voorkomen). De wireframes voor SCR-07/08/09 staan nog open; `Before the start/Puzzel B+C.png` is een ruwe schets.

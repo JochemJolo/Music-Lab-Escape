@@ -30,4 +30,4 @@ T10 liet twee punten open: mag een kind laat joinen, en mag de leerkracht een sp
 
 ## Bewijs
 
-Acceptatiecriteria in SPEC-001 (join na de start wordt geweigerd) en SPEC-006 (speler verwijderen, statistiek en telling kloppen). Een test met drie spelers waarbij er één wordt verwijderd voordat de laatste antwoordt.
+Acceptatiecriteria in SPEC-001 (join na de start wordt geweigerd) en SPEC-006 (speler verwijderen, statistiek en telling kloppen). Feature-tests: `RevealTest::test_removing_the_last_unanswered_player_triggers_the_reveal` (twee spelers: één antwoordt, de andere wordt verwijderd waarna de onthulling start), `RevealTest::test_unanswered_players_count_as_not_correct_and_removed_players_do_not_count`, `HostSessionTest::test_host_can_remove_a_player_and_their_token_stops_working`, `test_host_can_remove_a_player_during_the_game` en `test_player_cannot_join_after_the_host_started_the_game`.

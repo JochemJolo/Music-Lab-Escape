@@ -26,7 +26,7 @@ Daarmee vervallen het voortgangsscherm (SCR-13) en het resultatenoverzicht (SCR-
 
 ## Restpunt
 
-Als een speler nooit antwoordt, blokkeert de sessie zonder ingrijpen. Opgelost met de forceerknop in [DEC-006](../besluiten/DEC-006-geforceerd-doorgaan.md); het verwijderen van een speler is nog open ([T10](T10-vastgelopen-sessie.md)).
+Als een speler nooit antwoordt, blokkeert de sessie zonder ingrijpen. Opgelost met de forceerknop in [DEC-006](../besluiten/DEC-006-geforceerd-doorgaan.md) en met de mogelijkheid een speler te verwijderen in [DEC-010](../besluiten/DEC-010-deelname-regels.md); [T10](T10-vastgelopen-sessie.md) is daarmee beantwoord.
 
 ## Bewijs
 

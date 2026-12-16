@@ -5,11 +5,14 @@ De oorspronkelijke documenten staan in `Before the start/`. Ze zijn **invoer**, 
 | Bestand | Type | Inhoud | Markdown-bestemming |
 | --- | --- | --- | --- |
 | `Functioneel ontwerp Music Lab Escape Room.docx` | Word | Verhaal, doelgroep, puzzeltypen, rollen, schermen, use cases | [functioneel-ontwerp.md](../functioneel-ontwerp.md) |
+| `Projectplan Music Lab Escape Room.docx` | Word | Projectplan (01-12-2026): aanleiding, eisen, planning, risico's; deels achterhaald door latere besluiten | Achtergrond bij [projectplan.md](../projectplan.md) |
 | `projectplan Music escape room.yaml` | YAML | MoSCoW-plan; leidend voor spelvorm en schermen | [projectplan.md](../projectplan.md) |
 | `Intake Gesprek.odt` | ODT | Intake, Kahoot-inspiratie, stack, schermconcept | Verwerkt in FO en TO |
 | `Music Lab escape Room.odt` | ODT | Doelen, 6-wekenplan, ureninschatting | Verwerkt in FO en TO |
 | `Mijn Technisch ontwerp.png` | PNG | Schermflow v1 | [ontwerp/schermen-v1.png](../ontwerp/schermen-v1.png) |
 | `Technisch ontwerp van AI.png` | PNG | Schermflow v2 | [ontwerp/schermen-v2.png](../ontwerp/schermen-v2.png) |
+| `Technische Ontwerp.paint` | Paint.NET | Technische ontwerpschets; nog niet uitgelezen | Historische bron |
+| `Puzzel B+C.png` | PNG | Ruwe schets van de puzzelschermen B en C | Nog geen Markdown-versie; genoemd in [ontwerp/README.md](../ontwerp/README.md) |
 
 ## Regels
 

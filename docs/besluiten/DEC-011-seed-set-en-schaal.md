@@ -30,4 +30,4 @@ T5 vroeg of de leerkracht puzzels en media zelf beheert of dat de eerste versie 
 
 ## Bewijs
 
-T5 is beantwoord; SPEC-010 staat op uitgesteld. Een belastingstest met 30+ spelers en een sessie die met de seed-set speelbaar is zonder beheerscherm.
+T5 is beantwoord; SPEC-010 staat op uitgesteld. Een sessie met de seed-set is zonder beheerscherm speelbaar. De feature-test `HostSessionTest::test_session_screen_shows_the_code_and_thirty_active_players` maakt 30 spelers aan en controleert dat het sessiescherm ze toont; dat is **geen** belastingstest met 30+ gelijktijdige browsers. Die acceptatietest staat nog open en hoort bij T3/T8.

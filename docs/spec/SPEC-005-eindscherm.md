@@ -45,6 +45,7 @@ Na de onthulling van de laatste puzzel brengt de leerkracht de sessie naar het e
 - `GET /play` en `/play/wait` sturen in een `finished`-sessie door naar `/play/result`, zodat herladen altijd op het eindscherm uitkomt.
 - Het hostscherm `GET /host/sessions/{session}` geeft in `finished` hetzelfde component `finished` terug; spelers en leerkracht zien dus exact hetzelfde scherm.
 - Antwoorden blijven geweigerd (`PuzzleAnswerService` checkt `finished` eerst) en een nieuwe start wordt geweigerd (`HostSessionService::start` accepteert alleen `waiting`).
+- `HostSessionController::next()` stuurt na **Volgende** altijd expliciet naar `host.sessions.show` (commit `850f535`), ook als de `Referer` ontbreekt of verouderd is. Na de laatste puzzel toont dat scherm direct het eindscherm `finished`.
 - Sinds 2026-12-15 gebruikt `finished` bewust geen `AppLayout`: het scherm heeft geen navigatie, geen Laravel-logo en geen starterkit-links. De appnaam is `Music Lab` en de favicons zijn neutrale muziekiconen. Daarmee blijft het eindscherm bij AC-2 en AC-3.
 - Tests: `tests/Feature/FinishedTest.php`.
 

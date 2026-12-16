@@ -23,4 +23,4 @@ Vastgelegd in DEC-006 en DEC-010:
 
 ## Bewijs
 
-DEC-006 en DEC-010 + acceptatiecriteria in SPEC-001, SPEC-004 en SPEC-006. Een test met drie spelers: één antwoordt, één wordt verwijderd, de laatste triggert de onthulling.
+DEC-006 en DEC-010 + acceptatiecriteria in SPEC-001, SPEC-004 en SPEC-006. Feature-tests: `RevealTest::test_removing_the_last_unanswered_player_triggers_the_reveal` (twee spelers: één antwoordt, de andere wordt verwijderd waarna de onthulling start), `RevealTest::test_unanswered_players_count_as_not_correct_and_removed_players_do_not_count` en `HostSessionTest::test_player_cannot_join_after_the_host_started_the_game`.

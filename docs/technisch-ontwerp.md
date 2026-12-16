@@ -1,6 +1,6 @@
 # Technisch ontwerp — Music Lab Escape Room
 
-> **Status:** in opbouw · **Versie:** 0.10 · **Bijgewerkt:** 2026-12-12
+> **Status:** in opbouw · **Versie:** 0.11 · **Bijgewerkt:** 2026-12-16
 > **Leidend voor:** architectuur, domeinmodel, routes, beveiliging, teststrategie
 > **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-006](besluiten/DEC-006-geforceerd-doorgaan.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-008](besluiten/DEC-008-volgende-puzzel.md), [DEC-009](besluiten/DEC-009-puzzel-a-direct.md), [DEC-010](besluiten/DEC-010-deelname-regels.md), [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md), [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md), [DEC-013](besluiten/DEC-013-geen-account-nodig.md), [DEC-014](besluiten/DEC-014-placeholder-seed.md) — klassikaal, individuele spelers, host zonder account, geen `Room`
 > **Bron:** `Before the start/Mijn Technisch ontwerp.png`, `Before the start/Technisch ontwerp van AI.png`, starter kit in `music-Lab/`
@@ -58,7 +58,7 @@ Regels:
 - Elke schrijfactie van een speler controleert: hoort deze speler bij deze sessie, is het spel gestart, is deze puzzel nu aan de beurt, heeft hij nog geen poging gedaan?
 - De leerkracht heeft **geen** account. Hostacties controleren de **hostsleutel** van de sessie (DEC-013), niet `auth()->id()`. Zonder sleutel: 403.
 - De hostsleutel zit in een `HttpOnly`-cookie met pad `/host`, `SameSite=Lax` en in productie `Secure`; nooit in de URL, de props of een spelersroute.
-- Rate limiting op het invoeren van sessiecodes, op antwoorden én op het aanmaken van sessies, om codes te raden en spam te voorkomen. Antwoorden zijn begrensd op 60 per minuut per browsersessie.
+- Rate limiting op het invoeren van sessiecodes, op antwoorden én op het aanmaken van sessies, om codes te raden en spam te voorkomen. Concreet: `POST /join` 120 per minuut per IP; `POST /play/answer` 60 per minuut per browsersessie (PHP-sessie-ID); `POST /host/sessions` 10 per minuut per IP, met een Nederlandse melding.
 
 ## 4. Routes (concept)
 
@@ -84,15 +84,17 @@ Regels:
 
 De definitieve paden, route-namen en Inertia-props worden per slice vastgelegd in de spec. Deze tabel is een richting, geen contract.
 
-**Geïmplementeerd in SPEC-006:** `GET /host/sessions/create`, `POST /host/sessions`, `GET /host/sessions/{session}`, `POST /host/sessions/{session}/start`, `GET /host/sessions/{session}/audio` en `DELETE /host/sessions/{session}/players/{player}`. De route om een sessie aan te maken is openbaar maar rate-limited; de overige sessieroutes controleren de hostsleutel-cookie.
+Daarnaast bevat de starterkit de optionele auth- en settingsroutes (`/dashboard`, `/settings`, login/registratie, verificatie). Die horen **niet** bij het spel: de hostroutes staan bewust zonder login open (DEC-013).
 
-**Geïmplementeerd in SPEC-002/003 (type A):** `GET /play` en `POST /play/answer` (rate-limited). `/play` toont alleen de huidige puzzel; `/play/answer` bewaart één poging en stuurt naar `/play/wait`.
+**Geïmplementeerd in SPEC-006:** `GET /host/sessions/create`, `POST /host/sessions` (rate-limited), `GET /host/sessions/{session}`, `POST /host/sessions/{session}/start`, `GET /host/sessions/{session}/audio` en `DELETE /host/sessions/{session}/players/{player}`. De route om een sessie aan te maken is openbaar maar rate-limited; de overige sessieroutes controleren de hostsleutel-cookie.
 
-**Geïmplementeerd in SPEC-002 (type B en C):** type B gebruikt dezelfde `POST /play/answer` met één `option_id`; de opties zijn de soortvakken. Type C stuurt vier `fragment_id` → `option_id`-paren en heeft per fragment een eigen `GET /play/fragments/{fragment}/audio`. Die route controleert dat de speler meedoet, dat de sessie in `question` staat en dat het fragment bij de huidige type C-puzzel hoort; een gast of een fragment van een andere puzzel krijgt 403/404. Type A-audio blijft uitsluitend via de hostroute lopen.
+**Geïmplementeerd in SPEC-002/003 (type A):** `GET /play` en `POST /play/answer` (rate-limited). `/play` toont alleen de huidige puzzel; `/play/answer` bewaart één poging en stuurt naar `/play/wait`. De request heeft voor A en B de vorm `{ answer: { option_id } }`.
+
+**Geïmplementeerd in SPEC-002 (type B en C):** type B gebruikt dezelfde `POST /play/answer` met `{ answer: { option_id } }`; de opties zijn de soortvakken. Type C stuurt `{ answer: { pairs: [{ fragment_id, option_id }, …] } }` met vier paren en heeft per fragment een eigen `GET /play/fragments/{fragment}/audio`. `Attempt.answer` bewaart alleen de vorm zonder wrapper (`{ option_id }` of `{ pairs: [...] }`). De fragment-audioroute controleert dat de speler meedoet, dat de sessie in `question` staat en dat het fragment bij de huidige type C-puzzel hoort; een gast of een fragment van een andere puzzel krijgt 403/404. Type A-audio blijft uitsluitend via de hostroute lopen.
 
 **Geïmplementeerd in SPEC-004:** `POST /host/sessions/{session}/reveal` (**Doorgaan**) en `POST /host/sessions/{session}/next` (**Volgende**). De spelerskant toont in `revealed` de onthulling op `/play`; het hostscherm toont dan het juiste antwoord en de klasstatistiek.
 
-**Geïmplementeerd in SPEC-005:** `GET /play/result` toont het eindscherm met alleen **"EINDE"**. In een `finished`-sessie sturen `/play` en `/play/wait` daarheen, en het hostscherm toont hetzelfde component.
+**Geïmplementeerd in SPEC-005:** `GET /play/result` toont het eindscherm met alleen **"EINDE"**. In een `finished`-sessie sturen `/play` en `/play/wait` daarheen, en het hostscherm toont hetzelfde component. De host-`Volgende` stuurt na de actie altijd expliciet naar het sessiescherm (`850f535`), ook zonder bruikbare `Referer`.
 
 De hostroutes staan **niet** achter de auth-middleware (DEC-013). Elke route met `{session}` controleert de hostsleutel uit de cookie; de route om een sessie aan te maken is openbaar maar rate-limited. De spelersroutes gebruiken het deelname-token, niet de hostsleutel.
 
@@ -124,7 +126,7 @@ Puzzle 1──* Attempt
 
 In de code heet het sessiemodel `GameSession` met tabel `game_sessions`, omdat Laravel de tabelnaam `sessions` al gebruikt voor de PHP-sessies. Het domeinbegrip blijft **sessie**.
 
-Gebouwd in SPEC-001/006, SPEC-002/003 (type A, B en C), SPEC-004 en SPEC-005: `GameSession`, `Player`, `PuzzleSet`, `Puzzle`, `PuzzleOption`, `PuzzleFragment` en `Attempt`. De eerste puzzel van de set wordt bij de start aangewezen; de sessie houdt met `current_puzzle_id` en `phase` één gedeelde positie bij. Een `Attempt` bewaart het antwoord als JSON en `is_correct`; de unieke index op (`player_id`, `puzzle_id`) dwingt één poging af. De fase-overgangen en de volledigheidcheck staan in `GameFlowService`; de inzending en beoordeling in `PuzzleAnswerService`. `HostSessionService::start` weigert een set met een puzzel die niet compleet is: A met 2–4 opties en één juiste, B met minstens 2 soortvakken en één juiste, C met precies 4 instrumenten en 4 fragmenten die samen een permutatie vormen.
+Gebouwd in SPEC-001/006, SPEC-002/003 (type A, B en C), SPEC-004 en SPEC-005: `GameSession`, `Player`, `PuzzleSet`, `Puzzle`, `PuzzleOption`, `PuzzleFragment` en `Attempt`. De eerste puzzel van de set wordt bij de start aangewezen; de sessie houdt met `current_puzzle_id` en `phase` één gedeelde positie bij. Een `Attempt` bewaart het antwoord als JSON en `is_correct`; de unieke index op (`player_id`, `puzzle_id`) dwingt één poging af. De fase-overgangen en de volledigheidcheck staan in `GameFlowService`; de inzending en beoordeling in `PuzzleAnswerService`. `HostSessionService::start` weigert een set met een puzzel die niet compleet is: A met 2–4 opties en één juiste, B met minstens 2 soortvakken en één juiste, C met precies 4 instrumenten en 4 fragmenten met niet-lege `audio_path`, geldige `correct_option_id` en unieke koppelingen (een permutatie).
 
 Regels die in de domeinlaag horen:
 
@@ -154,7 +156,7 @@ Twee kandidaten:
 
 Voor een klaslokaal is polling waarschijnlijk genoeg, maar sinds DEC-005 speelt elk kind op een eigen scherm en eist DEC-011 **minstens 30 spelers** per sessie, met ruimte voor meer. Dat verandert de belasting: 30+ spelers pollen tegelijk. Meet dit voordat je kiest. Na DEC-002 is de gedeelde staat klein (positie + fase), dus dat versterkt de voorkeur voor polling. Dit is **niet besloten**: zie MAP T3. Leg de keuze vast met een meting of een expliciet besluit, niet met een gevoel.
 
-De spelstate zelf is in beide gevallen leidend in de database. Realtime is alleen transport, nooit de bron van waarheid.
+De spelstate zelf is in beide gevallen leidend in de database. Realtime is alleen transport, nooit de bron van waarheid. In de huidige implementatie verversen het hostscherm en de spelersschermen alleen op knopdruk (**Vernieuwen**); er is nog geen polling of broadcasting gebouwd.
 
 ## 7. Opslag en media
 

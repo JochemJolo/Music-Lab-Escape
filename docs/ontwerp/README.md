@@ -37,7 +37,7 @@ Status: **geschetst** = staat op een wireframe · **beschreven** = alleen tekstu
 
 ## Nog te ontwerpen
 
-De drie puzzelschermen (SCR-07/08/09) zijn het hart van het spel en hebben **geen** wireframe. Die moeten als eerste worden geschetst. Type C is vastgelegd (4 fragmenten, 4 instrumenten, alles goed) in [DEC-007](../besluiten/DEC-007-puzzeltype-c.md); de schermen zelf nog niet. Type A heeft op het spelersscherm **geen** afspeelknop: de leerkracht bedient het geluid vanaf SCR-06 ([DEC-012](../besluiten/DEC-012-geluid-door-leerkracht.md)). Het spel start zonder login; SCR-02 is alleen de bestaande starterkit-pagina en geen onderdeel van de flow ([DEC-013](../besluiten/DEC-013-geen-account-nodig.md)).
+De drie puzzelschermen (SCR-07/08/09) zijn het hart van het spel en hebben **geen** eigen wireframe in `docs/ontwerp/`. Ze zijn inmiddels wel gebouwd (zie de regel hieronder); een eigen schets blijft gewenst. `Before the start/Puzzel B+C.png` is een ruwe schets uit de beginfase. Type C is vastgelegd (4 fragmenten, 4 instrumenten, alles goed) in [DEC-007](../besluiten/DEC-007-puzzeltype-c.md); de schermen zelf zijn nog niet als wireframe vastgelegd. Type A heeft op het spelersscherm **geen** afspeelknop: de leerkracht bedient het geluid vanaf SCR-06 ([DEC-012](../besluiten/DEC-012-geluid-door-leerkracht.md)). Het spel start zonder login; SCR-02 is alleen de bestaande starterkit-pagina en geen onderdeel van de flow ([DEC-013](../besluiten/DEC-013-geen-account-nodig.md)).
 
 SCR-07, SCR-08 en SCR-09 (de drie puzzeltypen), SCR-11/12 (onthulling) en SCR-14 (eindscherm) zijn inmiddels gebouwd zonder eigen wireframe; de schetsen blijven gewenst.
 

@@ -51,7 +51,7 @@ De speler stuurt precies één antwoord in voor de puzzel van dit moment en ziet
 - Het wachtscherm `resources/js/pages/play/wait.tsx` (SCR-10) toont het gekozen antwoord en een laadindicator, nooit `is_correct` (AC-5, AC-6).
 - Herladen van `/play` na een poging brengt de speler terug naar het wachtscherm (AC-7).
 - De onthulling en de klasstatistiek zijn met SPEC-004 gebouwd: in `revealed` toont `GET /play` het scherm `play/reveal` met het juiste antwoord en, indien aanwezig, de eigen poging.
-- Sinds 2026-12-12 zijn ook de payloads voor type B en C gedekt: B stuurt `{ option_id }`, C stuurt vier `fragment_id` → `option_id`-paren. `SubmitAnswerRequest` controleert de structuur; `PuzzleAnswerService` controleert of de paren bij de huidige puzzel passen en of elk fragment en instrument maar één keer voorkomt. Een onvolledig of dubbel paar wordt met een Nederlandse melding geweigerd (AC-8).
+- Sinds 2026-12-12 zijn ook de payloads voor type B en C gedekt. De request heeft altijd de wrapper `answer`: B en A sturen `{ answer: { option_id } }`, C stuurt `{ answer: { pairs: [{ fragment_id, option_id }, …] } }` met vier paren. `SubmitAnswerRequest` controleert de structuur; `PuzzleAnswerService` controleert of de paren bij de huidige puzzel passen en of elk fragment en instrument maar één keer voorkomt. Een onvolledig of dubbel paar wordt met een Nederlandse melding geweigerd (AC-8). In de database staat onder `Attempt.answer` alleen de antwoordvorm zonder wrapper: `{ option_id }` of `{ pairs: [...] }`.
 - Tests: `tests/Feature/PlayPuzzleTest.php`, `tests/Feature/TypeBTest.php`, `tests/Feature/TypeCTest.php` en `tests/Feature/RevealTest.php`.
 
 ## Open punten

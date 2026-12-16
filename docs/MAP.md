@@ -1,6 +1,6 @@
 # MAP — Music Lab Escape Room
 
-> **Bijgewerkt:** 2026-12-08
+> **Bijgewerkt:** 2026-12-16
 > Dit is de index van open beslissingen. De inhoud van een beslissing staat in het ticket, niet hier.
 
 ## Bestemming

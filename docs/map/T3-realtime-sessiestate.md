@@ -21,7 +21,7 @@ Moet het spelersscherm de staat pollen, of duwt de server updates via WebSockets
 
 ## Scope na DEC-002 en DEC-005
 
-Het spel is klassikaal en docentgestuurd. De gedeelde staat is daardoor klein: één sessiepositie (welke puzzel) plus een fase (`wachtend`, `vraag`, `onthulling`, `klaar`). Alle spelers zien hetzelfde. Maar sinds DEC-005 speelt elk kind op een eigen scherm en eist DEC-011 **minstens 30 spelers** per sessie, met ruimte voor meer. Dat is de belasting die je moet meten: 30+ pollers op één sessie, plus de leerkracht. Polling blijft waarschijnlijk genoeg; broadcasting is alleen nodig als de vertraging bij de onthulling storend blijkt.
+Het spel is klassikaal en docentgestuurd. De gedeelde staat is daardoor klein: de sessiestatus (`waiting`, `playing`, `finished`) en, tijdens `playing`, de fase `question` of `revealed` (in de UI: wachtend, vraag, onthulling, klaar). Alle spelers zien hetzelfde. Maar sinds DEC-005 speelt elk kind op een eigen scherm en eist DEC-011 **minstens 30 spelers** per sessie, met ruimte voor meer. Dat is de belasting die je moet meten: 30+ pollers op één sessie, plus de leerkracht. Polling blijft waarschijnlijk genoeg; broadcasting is alleen nodig als de vertraging bij de onthulling storend blijkt.
 
 ## Aanpak
 

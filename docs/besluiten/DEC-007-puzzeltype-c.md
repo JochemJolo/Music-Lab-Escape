@@ -42,4 +42,4 @@ FO §5 beschrijft type C als "meerdere fragmenten aan instrumenten koppelen" zon
 
 ## Bewijs
 
-Acceptatiecriteria in SPEC-002: een C-puzzel met 4 paren; 3 van 4 goed is fout; 4 van 4 goed is goed; een fragment kan maar op één instrument worden gelegd.
+Acceptatiecriteria in SPEC-002: een C-puzzel met precies 4 paren; alleen 4 van 4 goed is goed; een gedeeltelijk juiste koppeling (de test gebruikt 2 van 4 goed, twee paren verwisseld) is fout; een fragment kan maar op één instrument worden gelegd. Omdat de koppelingen een permutatie vormen, kan een 3-van-4-uitkomst niet voorkomen: wie één paar fout heeft, heeft er automatisch minstens twee fout.

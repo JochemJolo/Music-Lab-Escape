@@ -31,4 +31,4 @@ FO §5 liet de speler bij puzzel A het geluidsfragment zelf starten en herhalen.
 
 ## Bewijs
 
-Acceptatiecriteria in SPEC-002: het spelersscherm van type A heeft geen audio-element en geen audiobestand in de props; de host kan afspelen en herhalen; een speler die de host-audioroute opvraagt krijgt 403. Een test met twee spelers en één host.
+Acceptatiecriteria in SPEC-002: het spelersscherm van type A heeft geen audio-element en geen audiobestand in de props; de host kan afspelen en herhalen; een speler die de host-audioroute opvraagt krijgt 403. Feature-tests: `HostSessionTest::test_type_a_audio_is_playable_by_the_host_only`, `test_audio_is_not_available_for_a_puzzle_without_audio`, `test_host_screen_and_actions_require_the_host_cookie` en de prop-controle in `PlayPuzzleTest::test_player_sees_only_the_current_type_a_puzzle_without_the_answer_or_audio`.

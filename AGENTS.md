@@ -6,7 +6,7 @@ Instructies voor coding agents in deze repository. Lees dit bestand voordat je i
 
 Een educatieve muziekquiz over muziekinstrumenten voor groep 6–8 van de basisschool. Een leerkracht start een sessie, spelers joinen met een code en een gebruikersnaam (geen account), en alle spelers krijgen tegelijk dezelfde puzzel (type A, B of C). Zodra iedereen heeft geantwoord of de leerkracht forceert, volgt de onthulling. Er worden geen persoonsgegevens van leerlingen opgeslagen.
 
-De applicatie is een Laravel 13 + Inertia 3 + React 19 + TypeScript-starter kit. Er is nog **geen speldomein gebouwd**: alleen de standaardpagina's, auth en de users/cache/jobs-migraties.
+De applicatie is een Laravel 13 + Inertia 3 + React 19 + TypeScript-starter kit met Fortify. Het speldomein is gebouwd volgens de specs: sessies zonder account, spelers met alleen een gebruikersnaam, puzzels van type A, B en C, onthulling, klassestatistiek en het eindscherm. De standaardpagina's, auth en de users/cache/jobs-migraties van de starter kit bestaan daarnaast.
 
 ## 2. Mapstructuur
 

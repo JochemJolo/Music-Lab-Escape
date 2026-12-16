@@ -1,6 +1,6 @@
 # Functioneel ontwerp — Music Lab Escape Room
 
-> **Status:** gedeeltelijk leidend · **Versie:** 1.5 · **Bijgewerkt:** 2026-12-08
+> **Status:** gedeeltelijk leidend · **Versie:** 1.6 · **Bijgewerkt:** 2026-12-16
 > **Opdrachtgever:** Shihab · **Opsteller:** [naam invullen]
 > **Bron:** `Before the start/Functioneel ontwerp Music Lab Escape Room.docx`
 > **Besluit:** [DEC-002](besluiten/DEC-002-hybride-spelvorm.md), [DEC-003](besluiten/DEC-003-spelverloop.md), [DEC-004](besluiten/DEC-004-verhaal-schrappen.md), [DEC-005](besluiten/DEC-005-individuele-spelers.md), [DEC-007](besluiten/DEC-007-puzzeltype-c.md), [DEC-009](besluiten/DEC-009-puzzel-a-direct.md), [DEC-010](besluiten/DEC-010-deelname-regels.md), [DEC-011](besluiten/DEC-011-seed-set-en-schaal.md), [DEC-012](besluiten/DEC-012-geluid-door-leerkracht.md), [DEC-013](besluiten/DEC-013-geen-account-nodig.md)
@@ -143,7 +143,7 @@ Deze punten zijn nog niet besloten en mogen niet stilzwijgend in code worden ing
 | 7 | Privacy, bewaartermijn en toegankelijkheid | [MAP T7](map/T7-privacy-toegankelijkheid.md) |
 | 8 | Deploymentdoel en databasekeuze | [MAP T8](map/T8-deployment-database.md) |
 | 9 | ~~Verhaal en ruimtes: decor of schrappen?~~ Besloten: geschrapt | [DEC-004](besluiten/DEC-004-verhaal-schrappen.md) |
-| 10 | Spelers individueel met alleen een gebruikersnaam | [DEC-005](besluiten/DEC-005-individuele-spelers.md) |
+| 10 | ~~Spelers individueel met alleen een gebruikersnaam~~ Besloten: individuele spelers | [DEC-005](besluiten/DEC-005-individuele-spelers.md) |
 
 ## 12. Bronnen
 

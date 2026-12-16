@@ -23,6 +23,8 @@ DEC-011 legt vast dat de eerste versie met een **vaste, meegeleverde puzzelset**
 
 **Decision:** De eerste versie krijgt een **kleine, duidelijk gemarkeerde placeholder-seed**: één puzzelset met één type A-puzzel, drie antwoordopties en een gegenereerd testgeluid. De seed staat in `PuzzleSeeder`; het geluid staat in `resources/audio/placeholder-tone.wav`. Deze inhoud is **tijdelijk** en vervangt de echte puzzels en mediabestanden niet. Er komt in v1 nog steeds geen puzzelbeheer of upload (DEC-011, SPEC-010).
 
+> **Historische tekst:** de oorspronkelijke seed hierboven had alleen een A-puzzel en `placeholder-tone.wav`. De aanvullingen van 2026-12-12 en 2026-12-15 hieronder beschrijven de huidige seed (A, B en C met vier instrumentgeluiden); die latere stand geldt.
+
 ## Gevolgen
 
 - SPEC-006 kan aantonen dat een gast-host de seed-set krijgt, de sessie start en het type A-geluid via de hostroute afspeelt.

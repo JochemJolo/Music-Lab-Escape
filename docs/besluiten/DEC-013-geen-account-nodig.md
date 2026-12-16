@@ -36,4 +36,4 @@ SPEC-006 ging ervan uit dat de leerkracht een `User` is en dat de hostroutes ach
 
 ## Bewijs
 
-Acceptatiecriteria in SPEC-006: een niet-ingelogde bezoeker kan een sessie aanmaken en starten; de host kan zijn sessie herladen via de cookie; een tweede browser zonder de sleutel krijgt 403 op elke hostactie, ook met de juiste sessiecode; de sleutel staat niet in de spelersprops. Een test met één gast-host en twee spelers.
+Acceptatiecriteria in SPEC-006: een niet-ingelogde bezoeker kan een sessie aanmaken en starten; de host kan zijn sessie herladen via de cookie; een tweede browser zonder de sleutel krijgt 403 op elke hostactie, ook met de juiste sessiecode; de sleutel staat niet in de spelersprops. Feature-tests: `HostSessionTest::test_guest_can_create_a_session_with_a_puzzle_set_and_receives_a_host_cookie`, `test_host_screen_and_actions_require_the_host_cookie` en `test_reloading_the_host_screen_keeps_the_same_session`; de spelerskant (deelname-token, geen hostsleutel) is gedekt in `JoinSessionTest` en `RevealTest`.
